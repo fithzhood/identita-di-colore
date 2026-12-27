@@ -86,7 +86,7 @@ button, a.voce, a.comando {
 
 /* Inizio */
 .inizio { flex: 1; display: flex; flex-direction: column; }
-.inizio .sigillo { width: min(68vw, 38svh, 19rem); margin: auto; }
+.inizio .sigillo { width: min(68vw, 34svh, 19rem); margin: auto; }
 .inizio h1 { font-size: 2.75rem; }
 .inizio .sotto { margin: .6rem 0 1.5rem; }
 .pila { display: grid; gap: .65rem; }
@@ -158,7 +158,7 @@ button, a.voce, a.comando {
   border-radius: 8px;
   border: 2px solid transparent;
 }
-a.voce { font-size: .9375rem; }
+a.voce { font-size: .875rem; }
 .voce:hover { border-color: var(--cucitura); }
 .voce .sigillo { width: 4.2rem; }
 .voce .filo { stroke-width: 4; }

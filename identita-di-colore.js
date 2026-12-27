@@ -90,7 +90,7 @@ function inizio() {
   app.innerHTML = `<div class="inizio">
     ${sigillo('WUBRG')}
     <h1 tabindex="-1">Identità di colore</h1>
-    <p class="sotto">25 situazioni, circa quattro minuti. Alla fine sai quale dei 52 risultati ti somiglia, dalle gilde di Ravnica ai clan di Tarkir.</p>
+    <p class="sotto">25 situazioni, circa quattro minuti. Alla fine sai quale dei 52 risultati ti somiglia.</p>
     <div class="pila">${comandi}<a class="comando" href="#/combinazioni">Sfoglia i 52 risultati</a></div>
     <p class="nota">Gioco amatoriale, non affiliato a Wizards of the Coast.</p>
   </div>`;
