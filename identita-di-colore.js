@@ -7,22 +7,28 @@ const nativa = window.Capacitor?.isNativePlatform?.() ? window.Capacitor : null;
 
 /* ---------- risposte salvate ---------- */
 
-let risposte = leggi();
-let indice = primaVuota();
+const TOTALE = SITUAZIONI.length;
+let { risposte, finale } = leggi();
+let indice = daRispondere();
 let appenaFinito = false;
 
 function leggi() {
   try {
-    const r = JSON.parse(localStorage.getItem(MEMORIA));
-    if (Array.isArray(r) && r.length <= SITUAZIONI.length && r.every(v => [3, 1, -1, -3].includes(v))) return r;
+    const m = JSON.parse(localStorage.getItem(MEMORIA));
+    // La prima versione salvava soltanto l'elenco delle risposte.
+    const r = Array.isArray(m) ? m : m.risposte;
+    if (Array.isArray(r) && r.length <= TOTALE && r.every(v => [3, 1, -1, -3].includes(v)))
+      return { risposte: r, finale: ['uno', 'due'].includes(m.finale) ? m.finale : null };
   } catch { /* memoria assente o illeggibile: si parte da capo */ }
-  return [];
+  return { risposte: [], finale: null };
 }
 function salva() {
-  try { localStorage.setItem(MEMORIA, JSON.stringify(risposte)); } catch { /* navigazione privata */ }
+  try { localStorage.setItem(MEMORIA, JSON.stringify({ risposte, finale })); } catch { /* navigazione privata */ }
 }
-function primaVuota() { return Math.min(risposte.length, SITUAZIONI.length - 1); }
-function completo() { return risposte.length === SITUAZIONI.length; }
+// Indice della prossima situazione. Dopo l'ultima, TOTALE indica la domanda finale.
+function daRispondere() { return Math.min(risposte.length, TOTALE); }
+function mioEsito() { return risposte.length === TOTALE ? esamina(risposte, finale) : null; }
+function mioId() { return mioEsito()?.id ?? null; }
 
 /* ---------- sigillo ---------- */
 
@@ -69,14 +75,14 @@ function sigillo(chiave, { piccolo = false, classe = '' } = {}) {
 
 function inizio() {
   const fatte = risposte.length;
-  indice = primaVuota();
+  indice = daRispondere();
   let comandi;
-  if (completo()) {
-    const { chiave } = calcola(risposte);
-    comandi = `<a class="comando primo" href="#/risultato">Rivedi il risultato: ${COMBINAZIONI[chiave].n}</a>
+  const id = mioId();
+  if (id) {
+    comandi = `<a class="comando primo" href="#/risultato">Rivedi il risultato: ${fazione(id).n}</a>
       <button class="comando" data-azione="ricomincia">Rifai il test</button>`;
   } else if (fatte) {
-    comandi = `<a class="comando primo" href="#/test">Riprendi dalla situazione ${fatte + 1}</a>
+    comandi = `<a class="comando primo" href="#/test">${fatte < TOTALE ? `Riprendi dalla situazione ${fatte + 1}` : 'Rispondi alla domanda finale'}</a>
       <button class="comando" data-azione="ricomincia">Ricomincia il test</button>`;
   } else {
     comandi = '<a class="comando primo" href="#/test">Inizia il test</a>';
@@ -84,13 +90,36 @@ function inizio() {
   app.innerHTML = `<div class="inizio">
     ${sigillo('WUBRG')}
     <h1 tabindex="-1">Identità di colore</h1>
-    <p class="sotto">25 situazioni, circa quattro minuti. Alla fine sai quale delle 32 combinazioni di Magic ti somiglia.</p>
-    <div class="pila">${comandi}<a class="comando" href="#/combinazioni">Sfoglia le 32 combinazioni</a></div>
+    <p class="sotto">25 situazioni, circa quattro minuti. Alla fine sai quale dei 52 risultati ti somiglia, dalle gilde di Ravnica ai clan di Tarkir.</p>
+    <div class="pila">${comandi}<a class="comando" href="#/combinazioni">Sfoglia i 52 risultati</a></div>
     <p class="nota">Gioco amatoriale, non affiliato a Wizards of the Coast.</p>
   </div>`;
 }
 
+function testata() {
+  const conto = indice < TOTALE ? `${indice + 1} di ${TOTALE}` : 'Domanda finale';
+  return `<div class="testata">
+      <button class="testuale" data-azione="indietro">${indice ? 'Situazione precedente' : 'Torna all’inizio'}</button>
+      <span class="conto">${conto}</span>
+    </div>
+    <div class="avanzamento" aria-hidden="true"><i style="width:${indice / TOTALE * 100}%"></i></div>`;
+}
+
+function domandaFinale() {
+  const { chiave } = mioEsito();
+  const q = FINALI[chiave];
+  const carte = (q.alto === 'uno' ? ['uno', 'due'] : ['due', 'uno']).map(k =>
+    `<div class="risposta"><p>${q[k]}</p><div class="gradi unico"><button data-finale="${k}" aria-pressed="${finale === k}" aria-label="Scelgo questa: ${q[k]}">Scelgo questa</button></div></div>`).join('');
+  app.innerHTML = `<div class="situazione">
+    ${testata()}
+    <h1 tabindex="-1">${q.s}</h1>
+    <p class="spiega">I tuoi colori sono decisi. Questa risposta sceglie la fazione.</p>
+    <div class="risposte">${carte}</div>
+  </div>`;
+}
+
 function situazione() {
+  if (indice === TOTALE) return domandaFinale();
   const q = SITUAZIONI[indice];
   const data = risposte[indice];
   const ordine = q.alto === 'si' ? ['si', 'no'] : ['no', 'si'];
@@ -101,18 +130,21 @@ function situazione() {
     return `<div class="risposta"><p>${q[lato]}</p><div class="gradi">${tasto(s, 'Più questa')}${tasto(3 * s, 'Senza dubbio')}</div></div>`;
   }).join('');
   app.innerHTML = `<div class="situazione">
-    <div class="testata">
-      <button class="testuale" data-azione="indietro">${indice ? 'Situazione precedente' : 'Torna all’inizio'}</button>
-      <span class="conto">${indice + 1} di ${SITUAZIONI.length}</span>
-    </div>
-    <div class="avanzamento" aria-hidden="true"><i style="width:${indice / SITUAZIONI.length * 100}%"></i></div>
+    ${testata()}
     <h1 tabindex="-1">${q.s}</h1>
     <div class="risposte">${carte}</div>
   </div>`;
 }
 
-function ritratto(chiave, classe = '') {
-  const p = COMBINAZIONI[chiave];
+// I colori con almeno una fazione gemella possono portare a due nomi.
+function nomiPossibili(chiave) {
+  return [chiave, gemella(chiave)].filter(Boolean)
+    .map(id => `<a href="#/combinazioni/${id}">${fazione(id).n}</a>`).join(' o ');
+}
+
+function ritratto(id, classe = '') {
+  const p = fazione(id);
+  const chiave = coloriDi(id);
   const colori = [2, 3].includes(chiave.length) ? `: ${nomiColori(chiave)}` : '';
   return `${sigillo(chiave, { classe })}
     <h1 tabindex="-1">${p.n}</h1>
@@ -126,8 +158,8 @@ function ritratto(chiave, classe = '') {
 }
 
 function risultato() {
-  if (!completo()) return vai(risposte.length ? '#/test' : '#/');
-  const esito = calcola(risposte);
+  const esito = mioEsito();
+  if (!esito?.id) return vai(risposte.length ? '#/test' : '#/');
   const barre = [...ORDINE].map(c => {
     const v = esito.punti[c];
     const largo = Math.abs(v) / 15 * 50;
@@ -138,18 +170,30 @@ function risultato() {
   const v = vicina(esito);
   const dentro = esito.chiave.includes(v.colore);
   const incerto = v.distanza <= 5
-    ? `<p class="incerto">Il colore più in bilico è ${COLORI[v.colore].con}. ${dentro ? 'Senza' : 'Con quello in più'}, la tua combinazione sarebbe <a href="#/combinazioni/${v.chiave}">${COMBINAZIONI[v.chiave].n}</a>.</p>`
+    ? `<p class="incerto">Il colore più in bilico è ${COLORI[v.colore].con}. ${dentro ? 'Senza' : 'Con quello in più'}, la tua combinazione sarebbe ${nomiPossibili(v.chiave)}.</p>`
     : '';
+  const altra = gemella(esito.id);
+  let sorella = '';
+  if (altra) {
+    const p = fazione(altra);
+    const link = `<a href="#/combinazioni/${altra}">${p.n}</a>`;
+    const [a, b] = DOMINANTI[esito.chiave] ?? [];
+    const [forte, debole] = altra.endsWith('2') ? [b, a] : [a, b];
+    sorella = `<p class="incerto">${esito.dominante
+      ? `Con ${COLORI[forte].con} più forte del ${COLORI[debole].nome}, ${LUOGHI[p.o]} saresti ${link}.`
+      : `Con gli stessi colori, ${LUOGHI[p.o]} saresti ${link}.`}</p>`;
+  }
   app.innerHTML = `<article class="scheda">
-    ${ritratto(esito.chiave, appenaFinito ? 'rivela' : '')}
+    ${ritratto(esito.id, appenaFinito ? 'rivela' : '')}
     <section class="sezione"><h2>I tuoi cinque colori</h2>
       <ul class="barre">${barre}</ul>
       <p class="nota">A destra della linea il colore fa parte di te. Si va da −15 a +15.</p>
+      ${sorella}
       ${incerto}
     </section>
     <div class="pila">
-      <button class="comando primo" data-azione="condividi" data-chiave="${esito.chiave}">Condividi il risultato</button>
-      <a class="comando" href="#/combinazioni">Sfoglia le 32 combinazioni</a>
+      <button class="comando primo" data-azione="condividi" data-id="${esito.id}">Condividi il risultato</button>
+      <a class="comando" href="#/combinazioni">Sfoglia i 52 risultati</a>
       <button class="comando" data-azione="ricomincia">Rifai il test</button>
     </div>
   </article>`;
@@ -157,21 +201,23 @@ function risultato() {
 }
 
 function elenco() {
-  const tua = completo() ? calcola(risposte).chiave : null;
+  const tua = mioId();
   app.innerHTML = `<div class="elenco">
     <a class="testuale" href="${tua ? '#/risultato' : '#/'}">${tua ? 'Torna al risultato' : 'Torna all’inizio'}</a>
-    <h1 tabindex="-1">Le 32 combinazioni</h1>
+    <h1 tabindex="-1">I 52 risultati</h1>
     ${GRUPPI.map(g => `<h2>${g.t}</h2><div class="griglia">${g.k.map(k =>
-      `<a class="voce ${k === tua ? 'tua' : ''}" href="#/combinazioni/${k}">${sigillo(k, { piccolo: true })}<span>${COMBINAZIONI[k].n}</span>${k === tua ? '<small>La tua</small>' : ''}</a>`).join('')}</div>`).join('')}
+      `<a class="voce ${k === tua ? 'tua' : ''}" href="#/combinazioni/${k}">${sigillo(coloriDi(k), { piccolo: true })}<span>${fazione(k).n}</span>${k === tua ? '<small>La tua</small>' : ''}</a>`).join('')}</div>`).join('')}
   </div>`;
 }
 
-function scheda(chiave) {
-  if (!Object.hasOwn(COMBINAZIONI, chiave)) return vai('#/combinazioni');
+function scheda(id) {
+  if (!GRUPPI.some(g => g.k.includes(id))) return vai('#/combinazioni');
+  const altra = gemella(id);
   app.innerHTML = `<article class="scheda">
-    <a class="testuale" href="#/combinazioni">Tutte le combinazioni</a>
-    ${ritratto(chiave)}
-    ${completo() ? '' : `<div class="pila"><a class="comando primo" href="#/test">${risposte.length ? 'Riprendi il test' : 'Inizia il test'}</a></div>`}
+    <a class="testuale" href="#/combinazioni">Tutti i risultati</a>
+    ${ritratto(id)}
+    ${altra ? `<p class="incerto">Stessi colori, ${LUOGHI[fazione(altra).o]}: <a href="#/combinazioni/${altra}">${fazione(altra).n}</a>.</p>` : ''}
+    ${mioId() ? '' : `<div class="pila"><a class="comando primo" href="#/test">${risposte.length ? 'Riprendi il test' : 'Inizia il test'}</a></div>`}
   </article>`;
 }
 
@@ -179,10 +225,11 @@ function scheda(chiave) {
 
 function vai(dove) { location.replace(dove); }
 
-function mostra() {
+// dentro = ci si sta muovendo fra le situazioni, anche con le risposte già complete
+function mostra(dentro = false) {
   const [, pagina = '', chiave] = location.hash.split('/');
   if (pagina === 'test') {
-    if (completo() && !appenaFinito) return vai('#/risultato');
+    if (mioId() && !dentro) return vai('#/risultato');
     situazione();
   } else if (pagina === 'risultato') risultato();
   else if (pagina === 'combinazioni') chiave ? scheda(chiave) : elenco();
@@ -192,16 +239,21 @@ function mostra() {
 }
 
 let bloccato = false;
-function rispondi(valore, tasto) {
+function rispondi(tasto) {
   if (bloccato) return;
   bloccato = true;
-  risposte[indice] = valore;
+  if (tasto.dataset.finale) finale = tasto.dataset.finale;
+  else {
+    risposte[indice] = Number(tasto.dataset.valore);
+    finale = null; // i colori possono cambiare, e con loro la domanda finale
+  }
   salva();
   tasto.closest('.risposte').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === tasto));
   setTimeout(() => {
     bloccato = false;
     if (!location.hash.startsWith('#/test')) return;
-    if (indice < SITUAZIONI.length - 1) { indice++; mostra(); return; }
+    // Tornando indietro da una domanda finale si ripassa da tutte le situazioni successive.
+    if (indice < TOTALE - 1 || (indice === TOTALE - 1 && !mioId())) { indice++; mostra(true); return; }
     appenaFinito = true;
     vai('#/risultato');
   }, 200);
@@ -215,9 +267,9 @@ function avvisa(testo) {
   spegni = setTimeout(() => avviso.classList.remove('visibile'), 2600);
 }
 
-async function condividi(chiave) {
-  const p = COMBINAZIONI[chiave];
-  const testo = `Il mio risultato è ${p.n} (${nomiColori(chiave)}). E il tuo?`;
+async function condividi(id) {
+  const p = fazione(id);
+  const testo = `Il mio risultato è ${p.n} (${nomiColori(coloriDi(id))}). E il tuo?`;
   const url = location.protocol.startsWith('http') ? location.href.split('#')[0] : '';
   // La WebView di Android non ha navigator.share: nell'APK ci pensa il plugin.
   if (nativa?.Plugins.Share) {
@@ -239,17 +291,17 @@ async function condividi(chiave) {
 app.addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
-  if (b.dataset.valore) return rispondi(Number(b.dataset.valore), b);
+  if (b.dataset.valore || b.dataset.finale) return rispondi(b);
   switch (b.dataset.azione) {
     case 'indietro':
       if (bloccato) return;
-      if (indice) { indice--; mostra(); } else location.hash = '#/';
+      if (indice) { indice--; mostra(true); } else location.hash = '#/';
       break;
     case 'ricomincia':
-      risposte = []; indice = 0; salva();
+      risposte = []; finale = null; indice = 0; salva();
       location.hash = '#/test';
       break;
-    case 'condividi': condividi(b.dataset.chiave);
+    case 'condividi': condividi(b.dataset.id);
   }
 });
 
@@ -260,7 +312,7 @@ addEventListener('keydown', e => {
 });
 
 addEventListener('hashchange', () => {
-  if (!bloccato) indice = Math.min(indice, primaVuota());
+  if (!bloccato) indice = Math.min(indice, daRispondere());
   mostra();
 });
 

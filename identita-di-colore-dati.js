@@ -260,14 +260,205 @@ const COMBINAZIONI = {
     m: 'Tramutanti, draghi e una base di mana che costa quanto un’auto usata.' },
 };
 
+// Seconda fazione con gli stessi colori. Il suo id è la chiave dei colori seguita da 2 (WU2 = Fatehold).
+const GEMELLE = {
+  WU: { n: 'Fatehold', o: 'Collegio di Hexhaven',
+    t: 'Parti da come dovrebbe andare a finire e torni indietro, un passo alla volta, fino a che cosa fare stamattina. Il futuro ti sembra una faccenda da organizzare.',
+    si: 'Accorgerti di un problema due anni prima degli altri.',
+    no: 'Se la giornata prende un’altra piega, la vivi come un torto.',
+    m: 'Guardi le prime carte del grimorio, le metti in ordine e attacchi quando sai già che cosa pescherai.' },
+  UB: { n: 'Theorix', o: 'Collegio di Hexhaven',
+    t: 'Ti attirano le domande che gli altri hanno lasciato perdere perché i conti non tornavano. Ci giri intorno per settimane, di solito senza dirlo a nessuno, finché una regola cede.',
+    si: 'Trovare la falla in un ragionamento che reggeva da anni.',
+    no: 'Quando finalmente lo spieghi, cominci dal passaggio sette.',
+    m: 'Riempi il tuo cimitero, conti fino a sette, e da lì le carte fanno cose che prima non facevano.' },
+  BR: { n: 'Stingerquill', o: 'Collegio di Hexhaven',
+    t: 'Hai la lingua affilata e la usi. Capisci in fretta che cosa brucia a chi ti sta davanti, e l’ultima parola la vuoi tu.',
+    si: 'Rispondere sul momento quello che agli altri viene in mente sotto la doccia.',
+    no: 'Un paio di volte l’ultima parola è costata un’amicizia.',
+    m: 'Ogni magia ne approfitta per fare un danno in faccia. Le partite durano poco, le offese di più.' },
+  RG: { n: 'Konstrari', o: 'Collegio di Hexhaven',
+    t: 'Pensi con le mani. Se una cosa ti serve la costruisci, più grande del necessario, con il materiale che trovi e senza fare troppi disegni prima.',
+    si: 'Far stare in piedi una cosa che sulla carta non reggeva.',
+    no: 'Il soggiorno è un’officina da quando ci abiti.',
+    m: 'Prima gli artefatti che danno mana, poi i bestioni di legno e pietra. Si attacca con quelli.' },
+  WG: { n: 'Vigorbloom', o: 'Collegio di Hexhaven',
+    t: 'Ti prendi cura degli altri, che lo abbiano chiesto o no. Hai energie per tre persone, un rimedio per ogni cosa, e un rifiuto per te è soltanto una fase.',
+    si: 'Rimettere in piedi qualcuno che si era arreso.',
+    no: 'Dopo un po’ i pazienti scappano.',
+    m: 'Guadagni punti vita a ogni turno, e le creature ne approfittano per crescere.' },
+
+  WB: { n: 'Silverquill', o: 'Collegio di Strixhaven',
+    t: 'Sai che una frase detta al momento giusto sposta più di uno spintone. Scegli le parole con cura, sia quando incoraggi qualcuno sia quando lo smonti.',
+    si: 'Vincere una discussione senza alzare la voce.',
+    no: 'La battuta cattiva ti viene meglio del complimento.',
+    m: 'Creature piccole che crescono a forza di incoraggiamenti, e rimozioni in bella calligrafia.' },
+  UR: { n: 'Prismari', o: 'Collegio di Strixhaven',
+    t: 'Per te un lavoro ben fatto deve anche farsi guardare. Studi la tecnica a fondo, poi ci metti dentro quello che provi, e quando lo presenti la stanza se ne accorge.',
+    si: 'Rendere memorabile anche un compito noioso.',
+    no: 'Preferisci consegnare tardi che consegnare qualcosa di normale.',
+    m: 'Magie enormi che costano tantissimo. Ne basta una, se arrivi a lanciarla.' },
+  BG: { n: 'Witherbloom', o: 'Collegio di Strixhaven',
+    t: 'Delle cose vive ti interessano i lati meno fotogenici. Mescoli, provi, assaggi, e accetti che per ottenere qualcosa si debba consumare qualcos’altro.',
+    si: 'Trovare un rimedio con quello che c’è in dispensa.',
+    no: 'Di certi esperimenti avverti gli altri soltanto dopo.',
+    m: 'Punti vita guadagnati, spesi e guadagnati di nuovo. Le creaturine sacrificate non si lamentano.' },
+  WR: { n: 'Lorehold', o: 'Collegio di Strixhaven',
+    t: 'Per capire il presente vai a vedere chi c’era prima. La storia ti appassiona quando ha facce, litigi e polvere addosso, e la racconti agitando le mani.',
+    si: 'Far appassionare qualcuno a un fatto di tre secoli fa.',
+    no: 'Riapri discussioni che erano chiuse da anni.',
+    m: 'Spiriti, reliquie e carte che tornano dal cimitero per dire ancora la loro.' },
+  UG: { n: 'Quandrix', o: 'Collegio di Strixhaven',
+    t: 'Vedi schemi dappertutto: nelle felci, nel traffico, nel modo in cui litigano i tuoi parenti. Un problema ti piace di più se crescendo diventa bello da guardare.',
+    si: 'Capire dove andrà a finire una cosa quando è ancora minuscola.',
+    no: 'Spieghi con una formula quello che bastava indicare col dito.',
+    m: 'Raddoppi le terre, raddoppi i segnalini, poi raddoppi di nuovo. Al decimo turno serve una calcolatrice.' },
+
+  WUG: { n: 'Brokers', o: 'Famiglia di New Capenna',
+    t: 'Se prendi un impegno lo rispetti, ma prima lo leggi tutto, note comprese. Proteggi chi si affida a te, con garanzie chiare per entrambe le parti.',
+    si: 'Trovare la clausola che salva la giornata.',
+    no: 'Chiedi una firma anche agli amici.',
+    m: 'Segnalini scudo sulle creature, e avvocati al posto dei cavalieri. Per toccarti devono insistere.' },
+  WUB: { n: 'Obscura', o: 'Famiglia di New Capenna',
+    t: 'Ascolti molto, parli poco e ricordi tutto. Sai che un’informazione cambia valore a seconda di chi la riceve e di quando.',
+    si: 'Farti raccontare le cose senza fare domande.',
+    no: 'Chi ti confida qualcosa poi ci ripensa la notte.',
+    m: 'Peschi, scarti quello che non serve, e intanto che scegli le tue creature crescono.' },
+  UBR: { n: 'Maestros', o: 'Famiglia di New Capenna',
+    t: 'Hai gusto, memoria lunga e un’idea precisa di come vanno fatte le cose. Quando devi colpire lo fai una volta sola, con eleganza, poi torni a parlare del quadro alla parete.',
+    si: 'Far sembrare inevitabile una cosa che preparavi da mesi.',
+    no: 'Chi ha cattivo gusto parte già con un punto in meno.',
+    m: 'Sacrifichi una creatura e la magia si copia da sola. Due piccioni, un omicidio.' },
+  BRG: { n: 'Riveteers', o: 'Famiglia di New Capenna',
+    t: 'Lavori sodo, parli chiaro, e i tuoi non si toccano. Le cose sai costruirle, quindi sai anche da che parte si comincia a smontarle.',
+    si: 'Tenere insieme una squadra sotto pressione.',
+    no: 'In mano tua le cose delicate durano poco.',
+    m: 'Creature che entrano di corsa, picchiano e a fine turno lasciano il posto a una carta.' },
+  WRG: { n: 'Cabaretti', o: 'Famiglia di New Capenna',
+    t: 'Riesci a trasformare un martedì in un’occasione. Conosci tutti, presenti chi non si conosce, e quando arrivi tu qualcuno alza la musica.',
+    si: 'Riempire una stanza con tre telefonate.',
+    no: 'Una serata senza programmi ti mette in agitazione.',
+    m: 'Tante creature. Ogni nuovo arrivo dà qualcosa in più a quelle già in campo.' },
+
+  WBG: { n: 'Indatha', o: 'Regione di Ikoria',
+    t: 'Fra i tuoi tre colori comanda il nero. Vuoi bene alla tua gente, ma sai anche di che cosa ha paura, e scendi volentieri dove gli altri si fermano.',
+    si: 'Ragionare con calma in una situazione da incubo.',
+    no: 'A chi proteggi non sempre dici da che cosa.',
+    m: 'Incubi, paludi e una bestia mutata che dal cimitero si riporta dietro tutte le altre.' },
+  WUR: { n: 'Raugrin', o: 'Regione di Ikoria',
+    t: 'Fra i tuoi tre colori comanda il rosso. Hai metodo e buone intenzioni, però l’entusiasmo parte per primo, e il piano lo completi mentre corri.',
+    si: 'Prendere la decisione giusta in tre secondi.',
+    no: 'I dettagli ti vengono in mente a cose avviate.',
+    m: 'Cicli le carte finché trovi quelle giuste, poi le lanci tutte nello stesso turno.' },
+  UBG: { n: 'Zagoth', o: 'Regione di Ikoria',
+    t: 'Fra i tuoi tre colori comanda il verde. Curiosità e ambizione ti servono a nutrire qualcosa di vivo, che cresca a modo suo e che duri.',
+    si: 'Dare a un’idea il tempo di diventare enorme.',
+    no: 'Quando è diventata enorme, non sai più come fermarla.',
+    m: 'Una bestia che muta a ogni turno. Se la eliminano, torna dal cimitero e riprende da dove era rimasta.' },
+  WBR: { n: 'Savai', o: 'Regione di Ikoria',
+    t: 'Fra i tuoi tre colori comanda il bianco. Hai artigli e temperamento, ma li metti al servizio del branco, e un limite che hai fissato non lo superi.',
+    si: 'Usare la forza quanto basta.',
+    no: 'Chi sta fuori dal branco deve guadagnarsi ogni parola.',
+    m: 'Felini veloci, e punti vita recuperati a ogni colpo. La creatura più grossa del tavolo di solito è la tua.' },
+  URG: { n: 'Ketria', o: 'Regione di Ikoria',
+    t: 'Fra i tuoi tre colori comanda il blu. La natura ti piace soprattutto quando fa cose che non sai spiegare, e ci torni ogni giorno finché non le hai capite.',
+    si: 'Notare lo schema in mezzo alla confusione.',
+    no: 'Davanti a un tramonto prendi appunti.',
+    m: 'Elementali e mutazioni a catena: ogni volta che la creatura cambia, succede qualcosa.' },
+};
+
+// Nei cunei decide il colore più forte: il primo porta a Tarkir, il secondo a Ikoria.
+const DOMINANTI = { WBG: 'WB', WUR: 'UR', UBG: 'BG', WBR: 'RW', URG: 'GU' };
+
+// Domanda che sceglie tra le due fazioni: uno = COMBINAZIONI, due = GEMELLE.
+// Per i cunei è lo spareggio, e compare solo se i due colori decisivi hanno gli stessi punti.
+const FINALI = {
+  WU: { alto: 'uno', s: 'Un errore grave non deve ripetersi.',
+    uno: 'Scrivo una regola chiara e la faccio rispettare.',
+    due: 'Decido come dovrà andare fra dieci anni, e da lì ricavo che cosa fare oggi.' },
+  UB: { alto: 'due', s: 'Hai accesso a un archivio che nessuno consulta.',
+    uno: 'Cerco che cosa nascondono le persone.',
+    due: 'Cerco le teorie che tutti davano per impossibili.' },
+  BR: { alto: 'uno', s: 'Qualcuno ti prende in giro davanti a tutti.',
+    uno: 'Rido più forte e trasformo la serata in uno spettacolo.',
+    due: 'Rispondo con una frase che ricorderà per anni.' },
+  RG: { alto: 'due', s: 'In fondo al prato c’è un vecchio capanno pericolante.',
+    uno: 'Lo butto giù a mano.',
+    due: 'Con quel legno ci costruisco qualcosa di enorme.' },
+  WG: { alto: 'uno', s: 'Una persona a cui vuoi bene sta male e rifiuta ogni aiuto.',
+    uno: 'Le resto accanto, senza insistere.',
+    due: 'La aiuto lo stesso. Mi ringrazierà.' },
+  WB: { alto: 'due', s: 'Vuoi che una tua proposta venga approvata.',
+    uno: 'Mi assicuro che chi vota mi debba un favore.',
+    due: 'Preparo un discorso a cui è difficile dire di no.' },
+  UR: { alto: 'uno', s: 'Hai passato la notte in bianco su un progetto tuo.',
+    uno: 'Volevo vedere se funzionava.',
+    due: 'Volevo che si capisse che cosa provavo.' },
+  BG: { alto: 'due', s: 'Nel bosco trovi un fungo mai visto.',
+    uno: 'Guardo su che cosa sta crescendo.',
+    due: 'Lo raccolgo. Può essere una cura, o un veleno.' },
+  WR: { alto: 'uno', s: 'Passi accanto a un monumento con dei nomi che nessuno ricorda.',
+    uno: 'Penso a chi oggi ha bisogno che qualcuno si batta.',
+    due: 'Voglio sapere chi erano e che cosa hanno fatto.' },
+  UG: { alto: 'due', s: 'Ti fermi a osservare una chiocciola.',
+    uno: 'Penso a come si potrebbe migliorare.',
+    due: 'Penso alla formula della sua spirale.' },
+
+  WUG: { alto: 'due', s: 'Qualcuno ti chiede protezione.',
+    uno: 'Ha la mia parola.',
+    due: 'Volentieri. Mettiamolo per iscritto.' },
+  WUB: { alto: 'uno', s: 'Scopri una cosa che nessun altro sa.',
+    uno: 'La uso per perfezionare il mio lavoro.',
+    due: 'Aspetto il momento in cui varrà di più.' },
+  UBR: { alto: 'due', s: 'C’è qualcuno più avanti di te, e vuoi il sorpasso.',
+    uno: 'Con ogni mezzo, anche se non sarà un bello spettacolo.',
+    due: 'Con stile, altrimenti non vale la pena.' },
+  BRG: { alto: 'uno', s: 'Ti portano via una cosa tua.',
+    uno: 'Vado a riprendermela, subito.',
+    due: 'Chiamo la squadra e ci andiamo insieme.' },
+  WRG: { alto: 'due', s: 'Hai davanti una giornata perfetta.',
+    uno: 'La passo all’aperto, lontano da tutto.',
+    due: 'Organizzo una festa e chiamo gente.' },
+
+  WBG: { alto: 'uno', s: 'Puoi difendere la tua squadra o assicurarti il posto di chi decide.',
+    uno: 'La squadra. Al posto penserò dopo.',
+    due: 'Il posto. Da lì potrò fare molto di più.' },
+  WUR: { alto: 'due', s: 'Ti viene una grande idea alle due di notte.',
+    uno: 'La scrivo bene, e domani la controllo.',
+    due: 'Mi alzo e comincio.' },
+  UBG: { alto: 'uno', s: 'Erediti un terreno abbandonato.',
+    uno: 'Calcolo quanto può rendere.',
+    due: 'Lo lascio crescere e vedo che cosa ne esce.' },
+  WBR: { alto: 'due', s: 'Un amico si è messo nei guai per colpa sua.',
+    uno: 'Parto subito, le spiegazioni dopo.',
+    due: 'Lo aiuto, ma prima mi dice la verità.' },
+  URG: { alto: 'uno', s: 'Trovi un sentiero che sulla mappa non c’è.',
+    uno: 'Lo seguo.',
+    due: 'Lo aggiungo alla mappa, poi lo seguo.' },
+};
+
+const LUOGHI = {
+  'Gilda di Ravnica': 'a Ravnica', 'Collegio di Strixhaven': 'a Strixhaven', 'Collegio di Hexhaven': 'a Hexhaven',
+  'Frammento di Alara': 'su Alara', 'Famiglia di New Capenna': 'a New Capenna',
+  'Clan di Tarkir': 'su Tarkir', 'Regione di Ikoria': 'su Ikoria',
+};
+
 const GRUPPI = [
   { t: 'Un colore', k: ['W', 'U', 'B', 'R', 'G'] },
   { t: 'Due colori: le gilde di Ravnica', k: ['WU', 'UB', 'BR', 'RG', 'WG', 'WB', 'UR', 'BG', 'WR', 'UG'] },
+  { t: 'Due colori nemici: i collegi di Strixhaven', k: ['WB2', 'UR2', 'BG2', 'WR2', 'UG2'] },
+  { t: 'Due colori alleati: i collegi di Hexhaven', k: ['WU2', 'UB2', 'BR2', 'RG2', 'WG2'] },
   { t: 'Tre colori: i frammenti di Alara', k: ['WUG', 'WUB', 'UBR', 'BRG', 'WRG'] },
+  { t: 'Tre colori: le famiglie di New Capenna', k: ['WUG2', 'WUB2', 'UBR2', 'BRG2', 'WRG2'] },
   { t: 'Tre colori: i clan di Tarkir', k: ['WBG', 'WUR', 'UBG', 'WBR', 'URG'] },
+  { t: 'Tre colori: le regioni di Ikoria', k: ['WBG2', 'WUR2', 'UBG2', 'WBR2', 'URG2'] },
   { t: 'Quattro colori: i Nephilim', k: ['WUBR', 'UBRG', 'WBRG', 'WURG', 'WUBG'] },
   { t: 'Tutti e nessuno', k: ['WUBRG', 'C'] },
 ];
+
+const coloriDi = id => id.replace('2', '');
+const fazione = id => (id.endsWith('2') ? GEMELLE : COMBINAZIONI)[coloriDi(id)];
+const gemella = id => !GEMELLE[coloriDi(id)] ? null : id.endsWith('2') ? coloriDi(id) : id + '2';
 
 // risposte: per ogni situazione +3, +1, -1, -3 (positivo = esprime il colore)
 function calcola(risposte) {
@@ -275,6 +466,18 @@ function calcola(risposte) {
   SITUAZIONI.forEach((q, i) => { punti[q.c] += risposte[i]; });
   const chiave = [...ORDINE].filter(c => punti[c] > 0).join('') || 'C';
   return { punti, chiave };
+}
+
+// Risultato completo. id resta null finché manca la risposta finale ('uno' o 'due').
+function esamina(risposte, finale) {
+  const esito = calcola(risposte);
+  const { punti, chiave } = esito;
+  if (!GEMELLE[chiave]) return { ...esito, id: chiave };
+  if (DOMINANTI[chiave]) {
+    const [a, b] = DOMINANTI[chiave];
+    if (punti[a] !== punti[b]) return { ...esito, id: punti[a] > punti[b] ? chiave : chiave + '2', dominante: true };
+  }
+  return { ...esito, id: finale === 'uno' ? chiave : finale === 'due' ? chiave + '2' : null };
 }
 
 // La combinazione che si otterrebbe ribaltando il colore più incerto.
@@ -285,5 +488,6 @@ function vicina({ punti, chiave }) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { ORDINE, COLORI, SITUAZIONI, COMBINAZIONI, GRUPPI, calcola, vicina };
+  module.exports = { ORDINE, COLORI, SITUAZIONI, COMBINAZIONI, GEMELLE, DOMINANTI, FINALI, LUOGHI, GRUPPI,
+    coloriDi, fazione, gemella, calcola, esamina, vicina };
 }

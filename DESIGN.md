@@ -12,6 +12,13 @@ Ogni colore è una domanda a sé: "ce l'hai o no?". Cinque sì/no danno 2^5 = 32
 - Somma positiva: il colore è nell'identità. A caso, ogni combinazione esce 1 volta su 32.
 - Le due risposte devono essere ugualmente rispettabili, altrimenti la domanda non misura niente.
 
+## Dalla combinazione alla fazione (52 risultati)
+Coppie e terzetti hanno due fazioni con gli stessi colori: COMBINAZIONI e GEMELLE (id con il 2 finale).
+- Coppie (gilda o collegio) e frammenti (Alara o New Capenna): una domanda finale su misura.
+- Cunei: decide il più forte fra due colori. Tarkir ha al centro un alleato, Ikoria il nemico comune.
+  A parità di punti compare una domanda di spareggio fra quei due colori.
+- Cambiare una risposta precedente azzera la domanda finale.
+
 ## Colori
 - Cuoio #2A1C14: fondo, dal marrone del dorso delle carte
 - Cuoio chiaro #3B291E: superfici
@@ -24,15 +31,15 @@ Alegreya per nomi e situazioni (calligrafico, da libro di ambientazione), Alegre
 
 ## Dettaglio caratterizzante
 Il sigillo: il pentagono del dorso delle carte con accesi i colori della combinazione, uniti da linee.
-Lati = colori alleati, diagonali = colori nemici. Ognuna delle 32 combinazioni ha il suo.
+Lati = colori alleati, diagonali = colori nemici. Ognuna delle 32 combinazioni ha il suo, condiviso dalle fazioni gemelle.
 
 ## Glossario
-combinazione (mai "identità" o "profilo" nei comandi), risultato, situazione, test.
+combinazione (i colori), fazione (gilda, collegio, clan...), risultato, situazione, domanda finale, test.
 Termini di gioco nella traduzione italiana ufficiale: pedine, segnalini, grimorio, stappare.
 
 ## Tono
 "Tu", senza aggettivi che assegnino un genere a chi legge. Ironia ammessa nei profili, non nei comandi.
 
 ## Stati
-Inizio (nuovo, test a metà, risultato già ottenuto), situazione, risultato, elenco, scheda singola,
+Inizio (nuovo, test a metà, manca la finale, risultato già ottenuto), situazione, domanda finale, risultato, elenco, scheda singola,
 collegamento a una combinazione inesistente (torna all'elenco).
