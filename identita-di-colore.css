@@ -156,7 +156,7 @@ button, a.voce, a.comando {
   border-radius: 8px;
   border: 2px solid transparent;
 }
-.voce { font-size: 1rem; }
+a.voce { font-size: .9375rem; }
 .voce:hover { border-color: var(--cucitura); }
 .voce .sigillo { width: 4.2rem; }
 .voce .filo { stroke-width: 4; }
