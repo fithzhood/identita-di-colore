@@ -1,0 +1,195 @@
+:root {
+  --cuoio: #2A1C14;
+  --cuoio-chiaro: #3B291E;
+  --cucitura: #5E4635;
+  --pergamena: #EBDDCB;
+  --spenta: #BFA994;
+  --oro: #D6A84F;
+  --W: #F1E5B4;
+  --U: #4A9BD1;
+  --B: #A79CA8;
+  --R: #DE5F42;
+  --G: #58A566;
+  --libro: 'Alegreya', Georgia, serif;
+  --mano: 'Alegreya Sans', 'Segoe UI', sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+html { background: var(--cuoio); color-scheme: dark; }
+
+body {
+  min-height: 100svh;
+  color: var(--pergamena);
+  font: 400 1.125rem/1.45 var(--mano);
+  -webkit-tap-highlight-color: transparent;
+}
+
+#app {
+  width: 100%;
+  max-width: 34rem;
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top, 0px) + 1rem) 1.25rem calc(env(safe-area-inset-bottom, 0px) + 1.25rem);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Nell'APK lo schermo è intero: si lascia libera la zona della fotocamera. */
+.capacitor #app { padding-top: calc(max(env(safe-area-inset-top, 0px), 28px) + .25rem); }
+
+h1, h2, h3 { font-family: var(--libro); font-weight: 700; line-height: 1.15; text-wrap: balance; }
+h1:focus { outline: none; }
+
+button, a.voce, a.comando {
+  font: 500 1.0625rem/1.2 var(--mano);
+  color: inherit;
+  cursor: pointer;
+  text-decoration: none;
+}
+:focus-visible { outline: 3px solid var(--oro); outline-offset: 2px; }
+
+.comando {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: .6rem 1.1rem;
+  text-align: center;
+  border: 1px solid var(--cucitura);
+  border-radius: 6px;
+  background: none;
+}
+.comando:hover { border-color: var(--spenta); }
+.comando.primo { background: var(--oro); border-color: var(--oro); color: #22160E; font-weight: 700; }
+.comando.primo:hover { background: #E3B963; }
+
+.testuale {
+  min-height: 2.75rem;
+  padding: 0 .75rem 0 0;
+  border: 0;
+  background: none;
+  color: var(--spenta);
+  display: inline-flex;
+  text-decoration: none;
+  align-items: center;
+}
+.testuale:hover { color: var(--pergamena); }
+
+/* Sigillo */
+.sigillo { display: block; }
+.sigillo .filo { stroke: var(--oro); stroke-width: 2.2; stroke-linecap: round; }
+.sigillo .orlo { fill: none; stroke: var(--cucitura); stroke-width: 1.2; }
+.sigillo .spento { fill: var(--cuoio); stroke: var(--cucitura); stroke-width: 1.4; }
+.sigillo .segno-spento { fill: var(--cucitura); stroke: var(--cucitura); }
+.sigillo .segno { fill: #22160E; stroke: #22160E; }
+
+/* Inizio */
+.inizio { flex: 1; display: flex; flex-direction: column; }
+.inizio .sigillo { width: min(68vw, 38svh, 19rem); margin: auto; }
+.inizio h1 { font-size: 2.75rem; }
+.inizio .sotto { margin: .6rem 0 1.5rem; }
+.pila { display: grid; gap: .65rem; }
+.nota { margin-top: 1rem; font-size: .875rem; color: var(--spenta); }
+
+/* Situazione */
+.testata { display: flex; justify-content: space-between; align-items: center; min-height: 2.75rem; }
+.conto { color: var(--spenta); font-variant-numeric: tabular-nums; margin-left: auto; }
+.avanzamento { height: 4px; border-radius: 2px; background: var(--cuoio-chiaro); overflow: hidden; }
+.avanzamento i { display: block; height: 100%; background: var(--oro); transition: width .25s ease-out; }
+.situazione h1 {
+  font-size: clamp(1.5rem, 6.6vw, 1.9rem);
+  font-weight: 500;
+  line-height: 1.22;
+  margin: auto 0;
+  padding: 1.25rem 0;
+}
+.situazione { flex: 1; display: flex; flex-direction: column; }
+.risposte { display: grid; gap: .9rem; }
+.risposta { background: var(--cuoio-chiaro); border-radius: 10px; padding: 1.1rem 1rem 1rem; }
+.risposta p { font-size: 1.25rem; line-height: 1.3; min-height: 2.6em; margin-bottom: .8rem; }
+.gradi { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.gradi button {
+  min-height: 3rem;
+  border: 1px solid #7A5F4B;
+  border-radius: 6px;
+  background: none;
+}
+.gradi button:hover { border-color: var(--oro); }
+.gradi button[aria-pressed="true"] { background: var(--oro); border-color: var(--oro); color: #22160E; font-weight: 700; }
+
+/* Scheda */
+.scheda .sigillo { width: min(56vw, 14rem); margin: .25rem auto 1rem; }
+.scheda h1 { font-size: 3rem; }
+.origine { color: var(--spenta); margin: .3rem 0 1.1rem; }
+.ritratto { font: 500 1.3125rem/1.42 var(--libro); }
+.tratti { margin: 1.5rem 0 0; display: grid; gap: .95rem; }
+.tratti dt { font-weight: 700; color: var(--oro); }
+.tratti dd { margin: 0; }
+.sezione { margin-top: 2rem; padding-top: 1.4rem; border-top: 1px solid var(--cucitura); }
+.sezione h2 { font-size: 1.4rem; margin-bottom: .9rem; }
+
+.barre { display: grid; gap: .55rem; list-style: none; padding: 0; }
+.barre li { display: grid; grid-template-columns: 4.2rem 1fr 2.3rem; align-items: center; gap: .6rem; }
+.barre .fuori { color: var(--spenta); }
+.pista { position: relative; height: 12px; background: var(--cuoio-chiaro); border-radius: 3px; }
+.pista i { position: absolute; top: 0; bottom: 0; border-radius: 3px; }
+.fuori .pista i { opacity: .45; }
+.pista::after { content: ''; position: absolute; left: 50%; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--pergamena); }
+.barre b { font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
+.incerto { margin-top: 1rem; }
+.incerto a, .nota a { color: var(--oro); }
+.scheda .pila { margin-top: 2rem; }
+
+/* Elenco */
+.elenco h1 { font-size: 2.1rem; margin: .4rem 0 .3rem; }
+.elenco h2 { font-size: 1.2rem; margin: 1.7rem 0 .6rem; }
+.griglia { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.1rem, 1fr)); gap: .5rem; }
+.voce {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .3rem;
+  padding: .6rem .25rem .65rem;
+  text-align: center;
+  background: var(--cuoio-chiaro);
+  border-radius: 8px;
+  border: 2px solid transparent;
+}
+.voce:hover { border-color: var(--cucitura); }
+.voce .sigillo { width: 4.2rem; }
+.voce .filo { stroke-width: 4; }
+.voce.tua { border-color: var(--oro); }
+.voce small { color: var(--oro); font-size: .875rem; }
+
+#avviso {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 1.25rem);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 2.5rem);
+  padding: .7rem 1.1rem;
+  border-radius: 6px;
+  background: var(--pergamena);
+  color: #22160E;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s;
+}
+#avviso.visibile { opacity: 1; }
+
+/* Il sigillo del risultato si compone: prima i colori, poi i fili che li uniscono. */
+@media (prefers-reduced-motion: no-preference) {
+  .rivela .acceso { animation: accendi .45s backwards cubic-bezier(.2, .9, .3, 1.3); animation-delay: calc(var(--n) * .16s); transform-box: fill-box; transform-origin: center; }
+  .rivela .filo { stroke-dasharray: 100; animation: tendi .5s backwards ease-out; animation-delay: .85s; }
+  @keyframes accendi { from { opacity: 0; transform: scale(.3); } }
+  @keyframes tendi { from { stroke-dashoffset: 100; opacity: 0; } }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+@media (max-height: 680px) {
+  .risposta p { font-size: 1.125rem; margin-bottom: .6rem; }
+  .risposta { padding: .8rem .9rem; }
+  .situazione h1 { font-size: 1.4rem; padding: .7rem 0; }
+}
