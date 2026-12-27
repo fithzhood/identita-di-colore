@@ -71,6 +71,41 @@ function sigillo(chiave, { piccolo = false, classe = '' } = {}) {
   return `<svg class="sigillo ${classe}" viewBox="0 0 120 120" ${nome}><polygon class="orlo" points="${orlo}"/>${fili}${dischi}</svg>`;
 }
 
+/* ---------- il perché del risultato ---------- */
+
+const segno = v => (v > 0 ? '+' : '−') + Math.abs(v);
+const maiuscola = t => t[0].toUpperCase() + t.slice(1);
+const collega = id => `<a href="#/combinazioni/${id}">${fazione(id).n}</a>`;
+
+// Le combinazioni con una fazione gemella possono portare a due nomi.
+const nomiPossibili = chiave => [chiave, gemella(chiave)].filter(Boolean).map(collega).join(' o ');
+
+function perche({ id, chiave, punti, dominante }) {
+  const altra = gemella(id);
+  if (!altra) return '';
+  const scelta = `«${FINALI[chiave][finale]}»`;
+  let motivo;
+  if (DOMINANTI[chiave]) {
+    const [a, b] = DOMINANTI[chiave];
+    const [forte, debole] = id.endsWith('2') ? [b, a] : [a, b];
+    motivo = dominante
+      ? `Hai gli stessi colori di ${collega(altra)}, ma ${COLORI[forte].con} (${segno(punti[forte])}) pesa più del ${COLORI[debole].nome} (${segno(punti[debole])}).`
+      : `Hai gli stessi colori di ${collega(altra)}, con ${COLORI[a].con} e ${COLORI[b].con} pari a ${segno(punti[a])}. Ha deciso la domanda finale: ${scelta}`;
+  } else motivo = `Hai gli stessi colori di ${collega(altra)}. Ha deciso la domanda finale: ${scelta}`;
+  return `<section class="sezione"><h2>Perché ${fazione(id).n} e non ${fazione(altra).n}</h2>
+      <p>${motivo}</p><p class="stacco">${CONFRONTI[chiave]}</p></section>`;
+}
+
+function altrePossibilita(esito) {
+  const voci = alternative(esito, risposte).map(v => {
+    const q = SITUAZIONI[v.risposta];
+    const { con } = COLORI[v.colore];
+    return `<li><p>${nomiPossibili(v.chiave)}, ${v.dentro ? 'senza' : 'con'} ${con}${v.dentro ? '' : ' in più'}</p>
+      <p class="motivo">${maiuscola(con)} è a ${segno(esito.punti[v.colore])}. ${v.dentro ? 'Lo tiene dentro' : 'Lo tiene fuori'} soprattutto questa risposta. ${q.s} «${risposte[v.risposta] > 0 ? q.si : q.no}»</p></li>`;
+  }).join('');
+  return `<section class="sezione"><h2>Le alternative più vicine</h2><ul class="alternative">${voci}</ul></section>`;
+}
+
 /* ---------- schermate ---------- */
 
 function inizio() {
@@ -136,12 +171,6 @@ function situazione() {
   </div>`;
 }
 
-// I colori con almeno una fazione gemella possono portare a due nomi.
-function nomiPossibili(chiave) {
-  return [chiave, gemella(chiave)].filter(Boolean)
-    .map(id => `<a href="#/combinazioni/${id}">${fazione(id).n}</a>`).join(' o ');
-}
-
 function ritratto(id, classe = '') {
   const p = fazione(id);
   const chiave = coloriDi(id);
@@ -163,34 +192,18 @@ function risultato() {
   const barre = [...ORDINE].map(c => {
     const v = esito.punti[c];
     const largo = Math.abs(v) / 15 * 50;
-    return `<li class="${v > 0 ? '' : 'fuori'}"><span>${COLORI[c].nome[0].toUpperCase() + COLORI[c].nome.slice(1)}</span>
+    return `<li class="${v > 0 ? '' : 'fuori'}"><span>${maiuscola(COLORI[c].nome)}</span>
       <span class="pista"><i style="background:var(--${c});width:${largo}%;left:${v > 0 ? 50 : 50 - largo}%"></i></span>
-      <b>${v > 0 ? '+' : '−'}${Math.abs(v)}</b></li>`;
+      <b>${segno(v)}</b></li>`;
   }).join('');
-  const v = vicina(esito);
-  const dentro = esito.chiave.includes(v.colore);
-  const incerto = v.distanza <= 5
-    ? `<p class="incerto">Il colore più in bilico è ${COLORI[v.colore].con}. ${dentro ? 'Senza' : 'Con quello in più'}, la tua combinazione sarebbe ${nomiPossibili(v.chiave)}.</p>`
-    : '';
-  const altra = gemella(esito.id);
-  let sorella = '';
-  if (altra) {
-    const p = fazione(altra);
-    const link = `<a href="#/combinazioni/${altra}">${p.n}</a>`;
-    const [a, b] = DOMINANTI[esito.chiave] ?? [];
-    const [forte, debole] = altra.endsWith('2') ? [b, a] : [a, b];
-    sorella = `<p class="incerto">${esito.dominante
-      ? `Con ${COLORI[forte].con} più forte del ${COLORI[debole].nome}, ${LUOGHI[p.o]} saresti ${link}.`
-      : `Con gli stessi colori, ${LUOGHI[p.o]} saresti ${link}.`}</p>`;
-  }
   app.innerHTML = `<article class="scheda">
     ${ritratto(esito.id, appenaFinito ? 'rivela' : '')}
+    ${perche(esito)}
     <section class="sezione"><h2>I tuoi cinque colori</h2>
       <ul class="barre">${barre}</ul>
       <p class="nota">A destra della linea il colore fa parte di te. Si va da −15 a +15.</p>
-      ${sorella}
-      ${incerto}
     </section>
+    ${altrePossibilita(esito)}
     <div class="pila">
       <button class="comando primo" data-azione="condividi" data-id="${esito.id}">Condividi il risultato</button>
       <a class="comando" href="#/combinazioni">Sfoglia i 52 risultati</a>
@@ -216,7 +229,8 @@ function scheda(id) {
   app.innerHTML = `<article class="scheda">
     <a class="testuale" href="#/combinazioni">Tutti i risultati</a>
     ${ritratto(id)}
-    ${altra ? `<p class="incerto">Stessi colori, ${LUOGHI[fazione(altra).o]}: <a href="#/combinazioni/${altra}">${fazione(altra).n}</a>.</p>` : ''}
+    ${altra ? `<section class="sezione"><h2>${fazione(id).n} o ${fazione(altra).n}</h2>
+      <p>${CONFRONTI[coloriDi(id)]}</p><p class="stacco">Stessi colori, ${LUOGHI[fazione(altra).o]}: ${collega(altra)}.</p></section>` : ''}
     ${mioId() ? '' : `<div class="pila"><a class="comando primo" href="#/test">${risposte.length ? 'Riprendi il test' : 'Inizia il test'}</a></div>`}
   </article>`;
 }

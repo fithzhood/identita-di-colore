@@ -19,6 +19,8 @@ for (const k of doppie.filter(k => k.length === 3)) {
   A.equal(!!comune, !!DOMINANTI[k], k);
   if (comune) { A.equal(DOMINANTI[k][1], comune); A(k.includes(DOMINANTI[k][0])); }
 }
+A.deepEqual(Object.keys(d.CONFRONTI).sort(), [...doppie].sort());
+for (const k of doppie) for (const i of [k, k + '2']) A(d.CONFRONTI[k].includes(d.fazione(i).n), i);
 const V = [3, 1, -1, -3], n = {}, T = 300000; let pari = 0, cunei = 0, finali = 0;
 for (let i = 0; i < T; i++) {
   const r = SITUAZIONI.map(() => V[Math.random() * 4 | 0]);
@@ -27,6 +29,14 @@ for (let i = 0; i < T; i++) {
   if (!e.id) { finali++; e = d.esamina(r, Math.random() < .5 ? 'uno' : 'due'); }
   A(ids.includes(e.id) && d.coloriDi(e.id) === e.chiave);
   n[e.id] = (n[e.id] || 0) + 1;
+  if (i % 10 === 0) {
+    const alt = d.alternative(e, r);
+    A(alt.length >= 1 && alt.length <= 3);
+    for (const v of alt) {
+      A(COMBINAZIONI[v.chiave] && v.chiave !== e.chiave && v.dentro === e.chiave.includes(v.colore));
+      A.equal(SITUAZIONI[v.risposta].c, v.colore); A.equal(r[v.risposta] > 0, v.dentro);
+    }
+  }
 }
 const f = Object.entries(n).map(([k, v]) => [k, +(100 * v / T).toFixed(2)]).sort((a, b) => a[1] - b[1]);
 A.equal(f.length, 52);

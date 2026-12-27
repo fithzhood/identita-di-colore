@@ -437,6 +437,30 @@ const FINALI = {
     due: 'Lo aggiungo alla mappa, poi lo seguo.' },
 };
 
+// Che cosa hanno in comune le due fazioni e che cosa le separa.
+const CONFRONTI = {
+  WU: 'Entrambi vogliono un mondo ordinato. Azorius lo ottiene con le leggi di oggi, Fatehold sceglie il futuro migliore e piega il presente perché ci arrivi.',
+  UB: 'In comune hanno il gusto per ciò che è nascosto. A Dimir interessano i segreti delle persone, a Theorix quelli della realtà, compresa la matematica che non dovrebbe funzionare.',
+  BR: 'Entrambi vanno a toccare dove fa male. Rakdos lo fa per lo spettacolo, Stingerquill per avere l’ultima parola.',
+  RG: 'Hanno la stessa forza e la stessa insofferenza per le cose delicate. Gruul la usa per buttare giù, Konstrari per costruire bestioni da mandare avanti.',
+  WG: 'Per entrambi la vita degli altri viene prima di tutto. Selesnya offre un posto nella comunità e aspetta, Vigorbloom cura anche chi ha detto di no.',
+  WB: 'Entrambi sanno ottenere dagli altri quello che vogliono. Orzhov usa debiti e gerarchie, Silverquill trova le parole giuste.',
+  UR: 'Idee e passione ci sono in entrambi. Izzet vuole scoprire se una cosa funziona, Prismari vuole che esprima qualcosa.',
+  BG: 'Per entrambi vita e morte fanno parte dello stesso giro. Golgari si fida del ciclo e lo lascia lavorare, Witherbloom lo studia e ne ricava pozioni.',
+  WR: 'In comune hanno le convinzioni forti. Boros le porta in battaglia adesso, Lorehold le cerca nelle vite di chi è venuto prima.',
+  UG: 'Entrambi osservano come crescono le cose. Simic ci mette le mani per migliorarle, Quandrix cerca la formula che c’è sotto.',
+  WUG: 'Per entrambi proteggere gli altri è un dovere. A Bant basta l’onore, i Brokers preferiscono un contratto.',
+  WUB: 'Controllo e conoscenza contano per entrambi. Esper li usa per perfezionare le proprie opere, Obscura per sapere una cosa in più degli altri al momento buono.',
+  UBR: 'Entrambi arrivano dove vogliono senza troppi scrupoli. Grixis bada al risultato, per i Maestros conta anche il modo.',
+  BRG: 'Con entrambi è meglio non litigare. Jund se la cava per conto suo, come un predatore, i Riveteers si muovono in squadra.',
+  WRG: 'Entrambi vivono di entusiasmo. Naya lo trova nella natura, lontano dal rumore, i Cabaretti in mezzo alla gente.',
+  WBG: 'Entrambi resistono a lungo. In Abzan comanda il bianco, e si resiste per la famiglia. In Indatha comanda il nero, e si fa quello che serve per sopravvivere.',
+  WUR: 'Disciplina e slancio ci sono in entrambi. In Jeskai comanda il blu, e lo slancio aspetta il momento giusto. In Raugrin comanda il rosso, e il momento giusto è adesso.',
+  UBG: 'Entrambi accumulano. In Sultai comanda il nero, e ogni risorsa ha uno scopo. In Zagoth comanda il verde, e alle cose si lascia il tempo di crescere.',
+  WBR: 'Entrambi combattono per la propria gente. In Mardu comanda il rosso, e si parte subito. In Savai comanda il bianco, e prima vengono i limiti da rispettare.',
+  URG: 'La natura attira entrambi. In Temur comanda il verde, e la natura si vive. In Ketria comanda il blu, e la natura si studia.',
+};
+
 const LUOGHI = {
   'Gilda di Ravnica': 'a Ravnica', 'Collegio di Strixhaven': 'a Strixhaven', 'Collegio di Hexhaven': 'a Hexhaven',
   'Frammento di Alara': 'su Alara', 'Famiglia di New Capenna': 'a New Capenna',
@@ -480,14 +504,24 @@ function esamina(risposte, finale) {
   return { ...esito, id: finale === 'uno' ? chiave : finale === 'due' ? chiave + '2' : null };
 }
 
-// La combinazione che si otterrebbe ribaltando il colore più incerto.
-function vicina({ punti, chiave }) {
-  const c = [...ORDINE].sort((a, b) => Math.abs(punti[a]) - Math.abs(punti[b]))[0];
-  const altra = [...ORDINE].filter(x => (x === c ? !chiave.includes(c) : chiave.includes(x))).join('') || 'C';
-  return { colore: c, distanza: Math.abs(punti[c]), chiave: altra };
+// Le combinazioni a un colore di distanza, dalla più vicina: al massimo tre, e almeno una.
+// risposta è l'indice della situazione che ha pesato di più nel verso in cui sta il colore.
+function alternative({ punti, chiave }, risposte) {
+  return [...ORDINE]
+    .sort((a, b) => Math.abs(punti[a]) - Math.abs(punti[b]))
+    .filter((c, i) => i === 0 || (i < 3 && Math.abs(punti[c]) <= 5))
+    .map(c => {
+      const verso = Math.sign(punti[c]);
+      const pesate = SITUAZIONI.map((q, i) => i).filter(i => SITUAZIONI[i].c === c)
+        .sort((a, b) => (risposte[b] - risposte[a]) * verso);
+      return {
+        colore: c, dentro: verso > 0, risposta: pesate[0],
+        chiave: [...ORDINE].filter(x => (x === c ? verso < 0 : chiave.includes(x))).join('') || 'C',
+      };
+    });
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { ORDINE, COLORI, SITUAZIONI, COMBINAZIONI, GEMELLE, DOMINANTI, FINALI, LUOGHI, GRUPPI,
-    coloriDi, fazione, gemella, calcola, esamina, vicina };
+  module.exports = { ORDINE, COLORI, SITUAZIONI, COMBINAZIONI, GEMELLE, DOMINANTI, FINALI, CONFRONTI, LUOGHI, GRUPPI,
+    coloriDi, fazione, gemella, calcola, esamina, alternative };
 }

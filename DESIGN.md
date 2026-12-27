@@ -18,6 +18,8 @@ Coppie e terzetti hanno due fazioni con gli stessi colori: COMBINAZIONI e GEMELL
 - Cunei: decide il più forte fra due colori. Tarkir ha al centro un alleato, Ikoria il nemico comune.
   A parità di punti compare una domanda di spareggio fra quei due colori.
 - Cambiare una risposta precedente azzera la domanda finale.
+- Il risultato spiega sé stesso: perché questa fazione e non la gemella (risposta o colore decisivo),
+  e fino a tre alternative a un colore di distanza, ognuna con la risposta che ha pesato di più.
 
 ## Colori
 - Cuoio #2A1C14: fondo, dal marrone del dorso delle carte

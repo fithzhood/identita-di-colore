@@ -139,8 +139,11 @@ button, a.voce, a.comando {
 .fuori .pista i { opacity: .45; }
 .pista::after { content: ''; position: absolute; left: 50%; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--pergamena); }
 .barre b { font-weight: 500; text-align: right; font-variant-numeric: tabular-nums; }
-.incerto { margin-top: 1rem; }
-.incerto a, .nota a { color: var(--oro); }
+.sezione a { color: var(--oro); }
+.stacco { margin-top: .7rem; }
+.alternative { display: grid; gap: 1.1rem; list-style: none; padding: 0; }
+.alternative > li > p:first-child { font-weight: 700; }
+.motivo { margin-top: .15rem; color: var(--spenta); }
 .scheda .pila { margin-top: 2rem; }
 
 /* Elenco */
