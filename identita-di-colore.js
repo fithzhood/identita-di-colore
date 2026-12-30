@@ -5,29 +5,48 @@ const app = document.getElementById('app');
 const avviso = document.getElementById('avviso');
 const nativa = window.Capacitor?.isNativePlatform?.() ? window.Capacitor : null;
 
-/* ---------- risposte salvate ---------- */
+/* ---------- prova salvata ---------- */
 
-const TOTALE = SITUAZIONI.length;
-let { risposte, finale } = leggi();
+const TOTALE = QUANTE;
+// prova: le situazioni pescate, in ordine. sorte: la domanda finale pescata. viste: gli id già usciti.
+let { prova, risposte, sorte, finale, viste } = leggi();
 let indice = daRispondere();
 let appenaFinito = false;
 
 function leggi() {
   try {
     const m = JSON.parse(localStorage.getItem(MEMORIA));
-    // La prima versione salvava soltanto l'elenco delle risposte.
-    const r = Array.isArray(m) ? m : m.risposte;
-    if (Array.isArray(r) && r.length <= TOTALE && r.every(v => [3, 1, -1, -3].includes(v)))
-      return { risposte: r, finale: ['uno', 'due'].includes(m.finale) ? m.finale : null };
+    if (m) {
+      // Fino alla versione 4 le situazioni erano fisse e si salvavano solo le risposte.
+      const vecchia = !m.prova;
+      const r = Array.isArray(m) ? m : m.risposte;
+      const p = vecchia ? PRIMA_PROVA : m.prova;
+      const buone = p.length === TOTALE && p.every(q => SITUAZIONI[q.id])
+        && r.length <= TOTALE && r.every(v => [3, 1, -1, -3].includes(v));
+      if (buone) {
+        const v = new Set(vecchia ? p.map(q => q.id) : m.viste);
+        const f = ['uno', 'due'].includes(m.finale) ? m.finale : null;
+        let s = m.sorte && domandaDi(m.sorte.id) ? m.sorte : null;
+        if (vecchia && f) s = { id: `${calcola(p, r).chiave}:0`, alto: 'uno' };
+        return { prova: p, risposte: r, sorte: s, finale: s ? f : null, viste: v };
+      }
+    }
   } catch { /* memoria assente o illeggibile: si parte da capo */ }
-  return { risposte: [], finale: null };
+  const v = new Set();
+  return { prova: creaProva(v), risposte: [], sorte: null, finale: null, viste: v };
 }
 function salva() {
-  try { localStorage.setItem(MEMORIA, JSON.stringify({ risposte, finale })); } catch { /* navigazione privata */ }
+  try { localStorage.setItem(MEMORIA, JSON.stringify({ prova, risposte, sorte, finale, viste: [...viste] })); }
+  catch { /* navigazione privata */ }
+}
+function nuovaProva() {
+  prova = creaProva(viste);
+  risposte = []; sorte = null; finale = null; indice = 0;
+  salva();
 }
 // Indice della prossima situazione. Dopo l'ultima, TOTALE indica la domanda finale.
 function daRispondere() { return Math.min(risposte.length, TOTALE); }
-function mioEsito() { return risposte.length === TOTALE ? esamina(risposte, finale) : null; }
+function mioEsito() { return risposte.length === TOTALE ? esamina(prova, risposte, finale) : null; }
 function mioId() { return mioEsito()?.id ?? null; }
 
 /* ---------- sigillo ---------- */
@@ -83,7 +102,7 @@ const nomiPossibili = chiave => [chiave, gemella(chiave)].filter(Boolean).map(co
 function perche({ id, chiave, punti, dominante }) {
   const altra = gemella(id);
   if (!altra) return '';
-  const scelta = `«${FINALI[chiave][finale]}»`;
+  const scelta = dominante ? '' : `«${domandaDi(sorte.id)[finale]}»`;
   let motivo;
   if (DOMINANTI[chiave]) {
     const [a, b] = DOMINANTI[chiave];
@@ -97,8 +116,8 @@ function perche({ id, chiave, punti, dominante }) {
 }
 
 function altrePossibilita(esito) {
-  const voci = alternative(esito, risposte).map(v => {
-    const q = SITUAZIONI[v.risposta];
+  const voci = alternative(esito, prova, risposte).map(v => {
+    const q = SITUAZIONI[prova[v.risposta].id];
     const { con } = COLORI[v.colore];
     return `<li><p>${nomiPossibili(v.chiave)}, ${v.dentro ? 'senza' : 'con'} ${con}${v.dentro ? '' : ' in più'}</p>
       <p class="motivo">${maiuscola(con)} è a ${segno(esito.punti[v.colore])}. ${v.dentro ? 'Lo tiene dentro' : 'Lo tiene fuori'} soprattutto questa risposta. ${q.s} «${risposte[v.risposta] > 0 ? q.si : q.no}»</p></li>`;
@@ -125,9 +144,9 @@ function inizio() {
   app.innerHTML = `<div class="inizio">
     ${sigillo('WUBRG')}
     <h1 tabindex="-1">Identità di colore</h1>
-    <p class="sotto">25 situazioni, circa quattro minuti. Alla fine sai quale dei 52 risultati ti somiglia.</p>
+    <p class="sotto">25 situazioni pescate fra ${Object.keys(SITUAZIONI).length}, circa quattro minuti. Alla fine sai quale dei 52 risultati ti somiglia.</p>
     <div class="pila">${comandi}<a class="comando" href="#/combinazioni">Sfoglia i 52 risultati</a></div>
-    <p class="nota">Gioco amatoriale, non affiliato a Wizards of the Coast.</p>
+    <p class="nota">Versione ${VERSIONE}. Gioco amatoriale, non affiliato a Wizards of the Coast.</p>
   </div>`;
 }
 
@@ -142,8 +161,10 @@ function testata() {
 
 function domandaFinale() {
   const { chiave } = mioEsito();
-  const q = FINALI[chiave];
-  const carte = (q.alto === 'uno' ? ['uno', 'due'] : ['due', 'uno']).map(k =>
+  // Resta la stessa finché i colori non cambiano, anche andando avanti e indietro.
+  if (sorte?.id.split(':')[0] !== chiave) { sorte = pescaFinale(chiave, viste); salva(); }
+  const q = domandaDi(sorte.id);
+  const carte = (sorte.alto === 'uno' ? ['uno', 'due'] : ['due', 'uno']).map(k =>
     `<div class="risposta"><p>${q[k]}</p><div class="gradi unico"><button data-finale="${k}" aria-pressed="${finale === k}" aria-label="Scelgo questa: ${q[k]}">Scelgo questa</button></div></div>`).join('');
   app.innerHTML = `<div class="situazione">
     ${testata()}
@@ -155,9 +176,9 @@ function domandaFinale() {
 
 function situazione() {
   if (indice === TOTALE) return domandaFinale();
-  const q = SITUAZIONI[indice];
+  const q = SITUAZIONI[prova[indice].id];
   const data = risposte[indice];
-  const ordine = q.alto === 'si' ? ['si', 'no'] : ['no', 'si'];
+  const ordine = prova[indice].alto === 'si' ? ['si', 'no'] : ['no', 'si'];
   const carte = ordine.map(lato => {
     const s = lato === 'si' ? 1 : -1;
     const tasto = (v, testo) =>
@@ -312,7 +333,7 @@ app.addEventListener('click', e => {
       if (indice) { indice--; mostra(true); } else location.hash = '#/';
       break;
     case 'ricomincia':
-      risposte = []; finale = null; indice = 0; salva();
+      nuovaProva();
       location.hash = '#/test';
       break;
     case 'condividi': condividi(b.dataset.id);

@@ -1,5 +1,8 @@
 'use strict';
 
+// Va alzata a ogni pubblicazione, insieme ai ?v= della pagina: compare nella schermata iniziale.
+const VERSIONE = 5;
+
 const ORDINE = 'WUBRG';
 
 const COLORI = {
@@ -10,85 +13,183 @@ const COLORI = {
   G: { nome: 'verde', con: 'il verde' },
 };
 
-// c = colore misurato, si = risposta che lo esprime, no = risposta che lo esclude,
-// alto = quale delle due sta sopra.
-const SITUAZIONI = [
-  { c: 'U', alto: 'si', s: 'Hai appena comprato un gioco da tavolo nuovo.',
-    si: 'Prima leggo il regolamento da cima a fondo.',
-    no: 'Si comincia, le regole si imparano giocando.' },
-  { c: 'R', alto: 'no', s: 'Venerdì sera ti scrivono: «Partiamo tra un’ora, si dorme dove capita».',
-    si: 'Preparo lo zaino.',
-    no: 'Passo. Un viaggio mi piace organizzarlo.' },
-  { c: 'W', alto: 'si', s: 'Sabato hai promesso di dare una mano a qualcuno. Poi arriva un invito molto migliore.',
-    si: 'La parola data viene prima.',
-    no: 'Mi scuso, rimando l’aiuto e vado all’invito.' },
-  { c: 'G', alto: 'no', s: 'In famiglia c’è una ricetta che si tramanda da generazioni.',
-    si: 'Si fa come si è sempre fatta.',
-    no: 'Se cambiando qualcosa viene meglio, la cambio.' },
-  { c: 'B', alto: 'si', s: 'C’è un solo posto da responsabile e lo vuole anche una persona brava quanto te.',
-    si: 'Uso tutte le carte che ho per averlo io.',
-    no: 'Se scelgono l’altra persona mi va bene lo stesso.' },
-  { c: 'R', alto: 'si', s: 'Durante una cena qualcuno dice una cosa che ti fa arrabbiare.',
-    si: 'Glielo dico subito, davanti a tutti.',
-    no: 'Ne parlo a quattr’occhi quando mi è passata.' },
-  { c: 'U', alto: 'no', s: 'Un piccolo elettrodomestico smette di funzionare.',
-    si: 'Lo smonto, voglio capire che cosa è successo.',
-    no: 'Lo faccio riparare o ne prendo un altro.' },
-  { c: 'G', alto: 'si', s: 'Una cosa a cui tenevi va storta, e non per colpa tua.',
-    si: 'Doveva andare così. Riparto da dove sono.',
-    no: 'Continuo a chiedermi che cosa avrei potuto cambiare.' },
-  { c: 'W', alto: 'no', s: 'Nel posto dove lavori o studi c’è una regola che trovi stupida.',
-    si: 'La rispetto finché non riusciamo a cambiarla.',
-    no: 'La ignoro. Se è stupida, è stupida.' },
-  { c: 'B', alto: 'no', s: 'Ti chiedono un favore che ti costerà un pomeriggio intero.',
-    si: 'Lo faccio, e so già che cosa chiederò in cambio.',
-    no: 'Lo faccio e finisce lì.' },
-  { c: 'U', alto: 'si', s: 'Ti serve un paio di cuffie.',
-    si: 'Confronto modelli e recensioni per qualche giorno.',
-    no: 'Prendo le prime che mi sembrano buone.' },
-  { c: 'G', alto: 'no', s: 'Domenica libera, c’è il sole.',
-    si: 'Bosco, sentiero, si torna quando fa buio.',
-    no: 'Città, gente, un posto nuovo dove mangiare.' },
-  { c: 'R', alto: 'si', s: 'Hai tempo fino a domani per accettare o rifiutare una proposta importante.',
-    si: 'In cinque minuti so già che cosa rispondere.',
-    no: 'Uso tutto il tempo che mi hanno dato.' },
-  { c: 'W', alto: 'si', s: 'In dieci aiutate un amico a traslocare.',
-    si: 'Divido i compiti, così nessuno lavora il doppio.',
-    no: 'Ognuno prende lo scatolone che vede, e si va.' },
-  { c: 'B', alto: 'si', s: 'Qualcuno si prende il merito di un lavoro che hai fatto tu.',
-    si: 'Me lo segno. Arriverà il momento di ricordarglielo.',
-    no: 'Lascio correre. Chi conta sa com’è andata.' },
-  { c: 'G', alto: 'si', s: 'Hai il telefono scarico in un quartiere che non conosci.',
-    si: 'Vado a naso, di solito ci prendo.',
-    no: 'Chiedo indicazioni o cerco una mappa.' },
-  { c: 'U', alto: 'no', s: 'In una discussione chi hai davanti porta dati migliori dei tuoi.',
-    si: 'Cambio idea sul momento.',
-    no: 'Ascolto, ma mi fido di quello che ho visto io.' },
-  { c: 'W', alto: 'no', s: 'Un tuo amico litiga con uno sconosciuto, e ha torto marcio.',
-    si: 'Do ragione allo sconosciuto.',
-    no: 'Sto con il mio amico. Gliene parlo dopo.' },
-  { c: 'R', alto: 'no', s: 'Un progetto che un mese fa ti entusiasmava ora ti annoia.',
-    si: 'Lo mollo e mi butto su quello nuovo.',
-    no: 'Lo finisco, anche senza voglia.' },
-  { c: 'B', alto: 'no', s: 'Scopri una scappatoia del tutto legale che ti fa pagare la metà.',
-    si: 'La uso e me la tengo per me.',
-    no: 'Pago il prezzo intero, mi sembra più pulito.' },
-  { c: 'G', alto: 'si', s: 'Una pianta che hai in casa da anni sta perdendo le foglie.',
-    si: 'Acqua, luce e pazienza. Si riprenderà con i suoi tempi.',
-    no: 'Ha fatto la sua parte, la cambio con una sana.' },
-  { c: 'U', alto: 'si', s: 'Qualcuno sostiene che le persone non cambiano.',
-    si: 'Con il metodo giusto si impara a essere quasi chiunque.',
-    no: 'Ha ragione. Meglio andare d’accordo con il proprio carattere.' },
-  { c: 'B', alto: 'si', s: 'Per arrivare dove vuoi dovresti rinunciare a una cosa che ami.',
-    si: 'Se il prezzo è quello, lo pago.',
-    no: 'Cambio destinazione.' },
-  { c: 'R', alto: 'no', s: 'Per strada parte la tua canzone preferita.',
-    si: 'La canto. Chi vuole guardare, guardi.',
-    no: 'Me la godo in silenzio.' },
-  { c: 'W', alto: 'si', s: 'Per le vacanze il gruppo sceglie un posto che non ti piace.',
-    si: 'Ci vado, e faccio in modo che funzioni per tutti.',
-    no: 'Quest’anno vado per conto mio.' },
-];
+// Riserva delle situazioni. Ogni colore ha cinque aspetti, e ogni aspetto quattro varianti che misurano
+// la stessa cosa: un test pesca una variante per aspetto, quindi vale quanto un altro.
+// Variante: [situazione, risposta che esprime il colore, risposta che lo esclude].
+// L'id è colore + aspetto + variante (W02). Gli id finiscono nella memoria del telefono:
+// le varianti nuove vanno aggiunte in coda, senza spostare le altre.
+const RISERVA = {
+  W: [
+    { aspetto: 'parola data', varianti: [
+      ['Sabato hai promesso di dare una mano a qualcuno. Poi arriva un invito molto migliore.', 'La parola data viene prima.', 'Mi scuso, rimando l’aiuto e vado all’invito.'],
+      ['Hai promesso a un’amica di accompagnarla in aeroporto alle cinque del mattino. La sera prima fai tardi.', 'Alle cinque sono sotto casa sua.', 'Le prenoto un taxi e lo pago io.'],
+      ['Hai venduto la bici, solo a voce. Il giorno dopo qualcuno offre cento euro in più.', 'La bici va alla prima persona. Eravamo d’accordo.', 'La do a chi offre di più. Non c’era niente di firmato.'],
+      ['Un anno fa hai promesso a un conoscente di leggere il suo romanzo. Sono seicento pagine.', 'Lo leggo tutto, gliel’avevo detto.', 'Leggo qualche capitolo e gli dico che cosa ne penso.'],
+    ] },
+    { aspetto: 'regole', varianti: [
+      ['Nel posto dove lavori o studi c’è una regola che trovi stupida.', 'La rispetto finché non riusciamo a cambiarla.', 'La ignoro. Se è stupida, è stupida.'],
+      ['Mezzanotte, strada deserta, semaforo pedonale rosso.', 'Aspetto il verde.', 'Attraverso.'],
+      ['In biblioteca è vietato mangiare. Hai fame, e la sala è vuota.', 'Esco, mangio e rientro.', 'Mangio al mio posto, senza fare briciole.'],
+      ['A metà di un gioco di società scopri che una regola è stata applicata male, a tuo favore.', 'Lo dico, e si rifà il conto.', 'Da adesso la applichiamo giusta. Il resto è andato così.'],
+    ] },
+    { aspetto: 'imparzialità', varianti: [
+      ['Un tuo amico litiga con uno sconosciuto, e ha torto marcio.', 'Do ragione allo sconosciuto.', 'Sto con il mio amico. Gliene parlo dopo.'],
+      ['Tocca a te assegnare un premio, e in gara c’è anche tua cugina.', 'Vince il lavoro migliore, di chiunque sia.', 'Se è fra i migliori, scelgo il suo.'],
+      ['Una torta, otto persone, e il coltello ce l’hai tu.', 'Otto fette uguali.', 'Vado a occhio. Chi ha più fame prende la più grande.'],
+      ['Una persona della tua famiglia prende una multa meritata, e si lamenta.', 'Le dico che la multa è giusta.', 'Mi lamento insieme a lei.'],
+    ] },
+    { aspetto: 'ordine nel gruppo', varianti: [
+      ['In dieci aiutate un amico a traslocare.', 'Divido i compiti, così nessuno lavora il doppio.', 'Ognuno prende lo scatolone che vede, e si va.'],
+      ['Siete in dodici a cena e arriva il conto.', 'Raccolgo le quote e controllo che tornino.', 'Metto una banconota e lascio fare agli altri.'],
+      ['Nella casa che dividi con altre persone i piatti sporchi si accumulano.', 'Propongo dei turni.', 'Lavo i miei e non ci penso.'],
+      ['La gita con gli amici rischia di saltare, perché nessuno decide.', 'Scrivo un programma con orari e ritrovo.', 'Vediamo quella mattina chi c’è.'],
+    ] },
+    { aspetto: 'gruppo prima di sé', varianti: [
+      ['Per le vacanze il gruppo sceglie un posto che non ti piace.', 'Ci vado, e faccio in modo che funzioni per tutti.', 'Quest’anno vado per conto mio.'],
+      ['Il condominio cerca qualcuno che si occupi del giardino comune.', 'Mi offro. È di tutti, quindi anche mio.', 'Preferisco occuparmi del mio balcone.'],
+      ['In squadra ti chiedono di giocare in un ruolo che non ti piace.', 'Se serve alla squadra, lo faccio.', 'Chiedo di tornare nel mio, lì rendo di più.'],
+      ['Il gruppo sceglie un film che hai già visto e che non ti era piaciuto.', 'Lo rivedo. Conta stare insieme.', 'Salto il film e li raggiungo dopo.'],
+    ] },
+  ],
+  U: [
+    { aspetto: 'studiare prima di fare', varianti: [
+      ['Hai appena comprato un gioco da tavolo nuovo.', 'Prima leggo il regolamento da cima a fondo.', 'Si comincia, le regole si imparano giocando.'],
+      ['Vuoi fare il pane per la prima volta.', 'Studio farine, lieviti e temperature.', 'Mescolo farina e acqua e vedo che cosa succede.'],
+      ['Stai per partire per una città che non conosci.', 'Leggo la sua storia e studio la mappa.', 'La scopro quando ci arrivo.'],
+      ['Ti regalano uno strumento che non hai mai suonato.', 'Comincio dalla teoria e dalla posizione delle mani.', 'Provo a tirarne fuori una melodia.'],
+    ] },
+    { aspetto: 'scelta ragionata', varianti: [
+      ['Ti serve un paio di cuffie.', 'Confronto modelli e recensioni per qualche giorno.', 'Prendo le prime che mi sembrano buone.'],
+      ['Devi scegliere un nuovo contratto per la luce.', 'Metto le tariffe in una tabella.', 'Chiedo a qualcuno come si trova e prendo lo stesso.'],
+      ['Il menu del ristorante ha quaranta piatti.', 'Lo leggo tutto, poi scelgo.', 'Prendo il primo che mi fa gola.'],
+      ['Cerchi un film per la serata.', 'Guardo regista, trama e giudizi.', 'Faccio partire quello con la locandina più bella.'],
+    ] },
+    { aspetto: 'cambiare idea davanti ai dati', varianti: [
+      ['In una discussione chi hai davanti porta dati migliori dei tuoi.', 'Cambio idea sul momento.', 'Ascolto, ma mi fido di quello che ho visto io.'],
+      ['Uno studio serio smentisce una cosa che ripeti da anni.', 'Leggo lo studio e smetto di ripeterla.', 'Sarà, ma la mia esperienza dice altro.'],
+      ['Mentre spieghi una cosa che conosci bene, qualcuno ti corregge.', 'Mi fermo e controllo chi ha ragione.', 'Finisco il discorso. So di che cosa parlo.'],
+      ['Il navigatore propone una strada diversa da quella che fai sempre.', 'La provo e confronto i tempi.', 'Faccio la mia, la conosco.'],
+    ] },
+    { aspetto: 'capire il meccanismo', varianti: [
+      ['Un piccolo elettrodomestico smette di funzionare.', 'Lo smonto, voglio capire che cosa è successo.', 'Lo faccio riparare o ne prendo un altro.'],
+      ['Assisti a un trucco di magia riuscitissimo.', 'Passo la serata a cercare di capire come ha fatto.', 'Me lo godo. Saperlo lo rovinerebbe.'],
+      ['Un’app del telefono si comporta in modo strano.', 'Cerco la causa, anche se ci metto un’ora.', 'La chiudo, la riapro e vado avanti.'],
+      ['In una vetrina c’è un orologio antico con gli ingranaggi a vista.', 'Seguo gli ingranaggi per capire che cosa muove che cosa.', 'Lo guardo nell’insieme. È bello così.'],
+    ] },
+    { aspetto: 'migliorarsi con metodo', varianti: [
+      ['Qualcuno sostiene che le persone non cambiano.', 'Con il metodo giusto si impara a essere quasi chiunque.', 'Ha ragione. Meglio andare d’accordo con il proprio carattere.'],
+      ['Ti dicono che per disegnare bene ci vuole talento.', 'Per me si impara, con gli esercizi giusti.', 'È vero, e io punto su quello che mi riesce già.'],
+      ['Dormi male da settimane.', 'Annoto orari e abitudini, e cambio una cosa alla volta.', 'Aspetto. Prima o poi mi regolo.'],
+      ['Devi parlare in pubblico, e non ti viene naturale.', 'Mi registro, correggo e riprovo.', 'Ci vado come sono. Si capirà lo stesso.'],
+    ] },
+  ],
+  B: [
+    { aspetto: 'ambizione', varianti: [
+      ['C’è un solo posto da responsabile e lo vuole anche una persona brava quanto te.', 'Uso tutte le carte che ho per averlo io.', 'Se scelgono l’altra persona mi va bene lo stesso.'],
+      ['Partita a carte tra amici, senza niente in palio.', 'Gioco per vincere.', 'Gioco per la compagnia.'],
+      ['Ti offrono un incarico più importante: più soldi, meno tempo libero.', 'Accetto.', 'Resto dove sono. Il tempo libero mi serve.'],
+      ['In una riunione nessuno prende il comando.', 'Lo prendo io. Mi ci trovo bene.', 'Lo lascio volentieri a qualcun altro.'],
+    ] },
+    { aspetto: 'dare per avere', varianti: [
+      ['Ti chiedono un favore che ti costerà un pomeriggio intero.', 'Lo faccio, e so già che cosa chiederò in cambio.', 'Lo faccio e finisce lì.'],
+      ['Per la terza volta ti chiedono in prestito il trapano.', 'Va bene, ma stavolta mi serve la vostra scala.', 'Va bene. Tanto a me non serve.'],
+      ['Fai conoscere due persone, e insieme concludono un buon affare.', 'Mi aspetto che se ne ricordino.', 'Mi basta che sia andata bene a loro.'],
+      ['Ti chiedono consigli su una cosa che sai fare di mestiere.', 'Un’idea la do gratis, il resto si paga.', 'Spiego tutto. Mi fa piacere.'],
+    ] },
+    { aspetto: 'memoria dei torti', varianti: [
+      ['Qualcuno si prende il merito di un lavoro che hai fatto tu.', 'Me lo segno. Arriverà il momento di ricordarglielo.', 'Lascio correre. Chi conta sa com’è andata.'],
+      ['Una persona che anni fa si era comportata male con te ora ha bisogno di aiuto.', 'Prima voglio delle scuse.', 'La aiuto. È acqua passata.'],
+      ['Un collega ti nega un favore da poco. Il mese dopo lo chiede lui a te.', 'Gli ricordo com’era andata l’altra volta.', 'Glielo faccio.'],
+      ['Scopri che un amico ha parlato male di te.', 'Non dico niente, ma da oggi ne tengo conto.', 'Avrà avuto una brutta giornata.'],
+    ] },
+    { aspetto: 'scappatoie', varianti: [
+      ['Scopri una scappatoia del tutto legale che ti fa pagare la metà.', 'La uso e me la tengo per me.', 'Pago il prezzo intero, mi sembra più pulito.'],
+      ['Alla cassa ti applicano lo stesso sconto due volte, per errore.', 'Pago e me ne vado contando il resto.', 'Lo faccio notare.'],
+      ['Per un documento ci vogliono tre settimane. In quell’ufficio conosci qualcuno.', 'Faccio una telefonata.', 'Aspetto il mio turno.'],
+      ['In un gioco trovi una mossa permessa, ma così forte da rovinare la partita agli altri.', 'È permessa, quindi la uso.', 'La lascio stare, così ci divertiamo tutti.'],
+    ] },
+    { aspetto: 'pagare il prezzo', varianti: [
+      ['Per arrivare dove vuoi dovresti rinunciare a una cosa che ami.', 'Se il prezzo è quello, lo pago.', 'Cambio destinazione.'],
+      ['Un lavoro pagato benissimo ti porterebbe per due anni lontano da tutti.', 'Due anni passano. Accetto.', 'Due anni lontano da tutti sono troppi.'],
+      ['Per salvare un tuo progetto bisogna tagliare la parte a cui tieni di più.', 'La taglio.', 'Senza quella parte, il progetto non mi interessa più.'],
+      ['Per arrivare a un traguardo devi saltare una festa che aspetti da mesi.', 'Salto la festa.', 'Vado alla festa. Al traguardo arriverò dopo.'],
+    ] },
+  ],
+  R: [
+    { aspetto: 'partire subito', varianti: [
+      ['Venerdì sera ti scrivono: «Partiamo tra un’ora, si dorme dove capita».', 'Preparo lo zaino.', 'Passo. Un viaggio mi piace organizzarlo.'],
+      ['C’è un biglietto in più per un concerto, e comincia fra un’ora.', 'Arrivo.', 'Grazie, ma per stasera avevo altri programmi.'],
+      ['Spiaggia vuota a novembre, e in macchina hai il costume.', 'Mi tuffo.', 'Passeggio lungo la riva.'],
+      ['Passi davanti a una scuola di ballo con un cartello: «Entra e prova».', 'Entro.', 'Prendo il volantino e ci penso.'],
+    ] },
+    { aspetto: 'emozioni a voce alta', varianti: [
+      ['Durante una cena qualcuno dice una cosa che ti fa arrabbiare.', 'Glielo dico subito, davanti a tutti.', 'Ne parlo a quattr’occhi quando mi è passata.'],
+      ['Al ristorante ti servono con maleducazione.', 'Protesto sul momento.', 'Non dico niente, e la prossima volta vado altrove.'],
+      ['Un amico arriva con un’ora di ritardo, senza avvisare.', 'Appena arriva mi sente.', 'Gli chiedo se va tutto bene. Il resto, un altro giorno.'],
+      ['Un film ti commuove, e in sala sono tutti seri.', 'Piango, e pazienza se si sente.', 'Mi trattengo fino ai titoli di coda.'],
+    ] },
+    { aspetto: 'decidere di pancia', varianti: [
+      ['Hai tempo fino a domani per accettare o rifiutare una proposta importante.', 'In cinque minuti so già che cosa rispondere.', 'Uso tutto il tempo che mi hanno dato.'],
+      ['Visiti una casa in affitto e ti piace già dalla porta.', 'La prendo.', 'Prima ne vedo almeno altre tre.'],
+      ['Al mercatino c’è una giacca assurda che sembra fatta per te.', 'La compro.', 'Faccio un giro. Se ci penso ancora, torno.'],
+      ['Arriva in casa un gatto, e gli serve un nome.', 'Il primo che mi viene guardandolo.', 'Lo osservo qualche giorno, poi scelgo.'],
+    ] },
+    { aspetto: 'voglia di nuovo', varianti: [
+      ['Un progetto che un mese fa ti entusiasmava ora ti annoia.', 'Lo mollo e mi butto su quello nuovo.', 'Lo finisco, anche senza voglia.'],
+      ['A metà di un libro ti accorgi che non ti prende più.', 'Lo chiudo e ne apro un altro.', 'Arrivo in fondo.'],
+      ['Da un anno fai la stessa strada, alla stessa ora, con lo stesso caffè.', 'Mi manca l’aria. Domani cambio.', 'Mi ci trovo bene.'],
+      ['Ti sei appena abbonato a un corso, e scopri uno sport che ti attira di più.', 'Cambio sport.', 'Finisco il corso, poi vedo.'],
+    ] },
+    { aspetto: 'esporsi', varianti: [
+      ['Per strada parte la tua canzone preferita.', 'La canto. Chi vuole guardare, guardi.', 'Me la godo in silenzio.'],
+      ['A una festa c’è la musica giusta, ma la pista è vuota.', 'Comincio a ballare io.', 'Aspetto che si riempia.'],
+      ['In treno ricevi una notizia bellissima.', 'Esulto, e mi sentono in tutto il vagone.', 'Sorrido e la scrivo a chi mi vuole bene.'],
+      ['Ti piace una persona che conosci da poco.', 'Glielo dico.', 'Aspetto di capire se è reciproco.'],
+    ] },
+  ],
+  G: [
+    { aspetto: 'tradizione', varianti: [
+      ['In famiglia c’è una ricetta che si tramanda da generazioni.', 'Si fa come si è sempre fatta.', 'Se cambiando qualcosa viene meglio, la cambio.'],
+      ['Qualcuno propone di cambiare il menu di Natale, uguale da vent’anni.', 'Quello di sempre va benissimo.', 'Volentieri. Proviamo altro.'],
+      ['Ti lasciano un vecchio tavolo di famiglia, pieno di graffi.', 'Lo tengo com’è, con i suoi segni.', 'Lo carteggio e lo dipingo.'],
+      ['In un paese la stessa festa si fa allo stesso modo da duecento anni.', 'Spero che duri altri duecento.', 'Un po’ di novità le farebbe bene.'],
+    ] },
+    { aspetto: 'accettazione', varianti: [
+      ['Una cosa a cui tenevi va storta, e non per colpa tua.', 'Doveva andare così. Riparto da dove sono.', 'Continuo a chiedermi che cosa avrei potuto cambiare.'],
+      ['Piove nel giorno del picnic.', 'Piove. Si mangia in casa.', 'Cerco dove c’è il sole, e ci spostiamo lì.'],
+      ['Allo specchio trovi il primo capello bianco, o l’ennesimo.', 'Era ora che arrivasse.', 'Penso a che cosa si può fare.'],
+      ['Un’amicizia si allontana piano, senza litigi.', 'Succede. Le cose hanno le loro stagioni.', 'Faccio di tutto per recuperarla.'],
+    ] },
+    { aspetto: 'istinto', varianti: [
+      ['Hai il telefono scarico in un quartiere che non conosci.', 'Vado a naso, di solito ci prendo.', 'Chiedo indicazioni o cerco una mappa.'],
+      ['Devi preparare una cena con quello che c’è.', 'Assaggio e vado a sentimento.', 'Cerco una ricetta e seguo le dosi.'],
+      ['Una persona appena conosciuta non ti convince, e non sai dire perché.', 'Mi fido di quella sensazione.', 'La metto da parte finché non la conosco meglio.'],
+      ['Domani devi alzarti prestissimo.', 'Mi sveglio da me. Il corpo lo sa.', 'Due sveglie, per sicurezza.'],
+    ] },
+    { aspetto: 'natura', varianti: [
+      ['Domenica libera, c’è il sole.', 'Bosco, sentiero, si torna quando fa buio.', 'Città, gente, un posto nuovo dove mangiare.'],
+      ['Puoi scegliere dove abitare.', 'Una casa con il bosco dietro.', 'Un appartamento in centro.'],
+      ['In un angolo del soffitto c’è un ragno.', 'Resta lì. Fa il suo lavoro.', 'Lo porto fuori.'],
+      ['Hai un’ora libera in pausa pranzo.', 'La passo al parco, sull’erba.', 'La passo in un locale, con qualcuno.'],
+    ] },
+    { aspetto: 'tempi della crescita', varianti: [
+      ['Una pianta che hai in casa da anni sta perdendo le foglie.', 'Acqua, luce e pazienza. Si riprenderà con i suoi tempi.', 'Ha fatto la sua parte, la cambio con una sana.'],
+      ['Siete in ritardo, e un bambino vuole allacciarsi le scarpe da solo.', 'Aspetto che ci riesca.', 'Gliele allaccio io, domani riproverà.'],
+      ['Vorresti un albero da frutto in giardino.', 'Lo pianto piccolo e aspetto gli anni che servono.', 'Ne compro uno già grande.'],
+      ['Un gruppo appena formato lavora ancora a rilento.', 'Gli do tempo. Si deve ambientare.', 'Fisso degli obiettivi per la prima settimana.'],
+    ] },
+  ],
+};
+
+const SITUAZIONI = {};
+for (const c of ORDINE) RISERVA[c].forEach(({ varianti }, a) => varianti.forEach(([s, si, no], v) => {
+  SITUAZIONI[`${c}${a}${v}`] = { c, a, s, si, no };
+}));
+const QUANTE = 25;
+
+// Il test di prima della riserva, nel suo ordine: serve a rileggere i risultati già salvati.
+const PRIMA_PROVA = 'U00 R00 W00 G00 B00 R10 U30 G10 W10 B10 U10 G30 R20 W30 B20 G20 U20 W20 R30 B30 G40 U40 B40 R40 W40'
+  .split(' ').map(id => ({ id, alto: 'si' }));
 
 // n = nome, o = origine, t = ritratto, si = ti riesce, no = ti frega, m = al tavolo
 const COMBINAZIONI = {
@@ -370,72 +471,113 @@ const GEMELLE = {
 // Nei cunei decide il colore più forte: il primo porta a Tarkir, il secondo a Ikoria.
 const DOMINANTI = { WBG: 'WB', WUR: 'UR', UBG: 'BG', WBR: 'RW', URG: 'GU' };
 
-// Domanda che sceglie tra le due fazioni: uno = COMBINAZIONI, due = GEMELLE.
+// Domande che scelgono tra le due fazioni: uno = COMBINAZIONI, due = GEMELLE. Tre varianti per ciascuna.
 // Per i cunei è lo spareggio, e compare solo se i due colori decisivi hanno gli stessi punti.
-const FINALI = {
-  WU: { alto: 'uno', s: 'Un errore grave non deve ripetersi.',
-    uno: 'Scrivo una regola chiara e la faccio rispettare.',
-    due: 'Decido come dovrà andare fra dieci anni, e da lì ricavo che cosa fare oggi.' },
-  UB: { alto: 'due', s: 'Hai accesso a un archivio che nessuno consulta.',
-    uno: 'Cerco che cosa nascondono le persone.',
-    due: 'Cerco le teorie che tutti davano per impossibili.' },
-  BR: { alto: 'uno', s: 'Qualcuno ti prende in giro davanti a tutti.',
-    uno: 'Rido più forte e trasformo la serata in uno spettacolo.',
-    due: 'Rispondo con una frase che ricorderà per anni.' },
-  RG: { alto: 'due', s: 'In fondo al prato c’è un vecchio capanno pericolante.',
-    uno: 'Lo butto giù a mano.',
-    due: 'Con quel legno ci costruisco qualcosa di enorme.' },
-  WG: { alto: 'uno', s: 'Una persona a cui vuoi bene sta male e rifiuta ogni aiuto.',
-    uno: 'Le resto accanto, senza insistere.',
-    due: 'La aiuto lo stesso. Mi ringrazierà.' },
-  WB: { alto: 'due', s: 'Vuoi che una tua proposta venga approvata.',
-    uno: 'Mi assicuro che chi vota mi debba un favore.',
-    due: 'Preparo un discorso a cui è difficile dire di no.' },
-  UR: { alto: 'uno', s: 'Hai passato la notte in bianco su un progetto tuo.',
-    uno: 'Volevo vedere se funzionava.',
-    due: 'Volevo che si capisse che cosa provavo.' },
-  BG: { alto: 'due', s: 'Nel bosco trovi un fungo mai visto.',
-    uno: 'Guardo su che cosa sta crescendo.',
-    due: 'Lo raccolgo. Può essere una cura, o un veleno.' },
-  WR: { alto: 'uno', s: 'Passi accanto a un monumento con dei nomi che nessuno ricorda.',
-    uno: 'Penso a chi oggi ha bisogno che qualcuno si batta.',
-    due: 'Voglio sapere chi erano e che cosa hanno fatto.' },
-  UG: { alto: 'due', s: 'Ti fermi a osservare una chiocciola.',
-    uno: 'Penso a come si potrebbe migliorare.',
-    due: 'Penso alla formula della sua spirale.' },
+// Variante: [situazione, uno, due].
+const FINALI = Object.fromEntries(Object.entries({
+  WU: [
+    ['Un errore grave non deve ripetersi.', 'Scrivo una regola chiara e la faccio rispettare.', 'Decido come dovrà andare fra dieci anni, e da lì ricavo che cosa fare oggi.'],
+    ['Ti affidano una scuola da rimettere in piedi.', 'Comincio dal regolamento e dagli orari.', 'Comincio da che cosa dovranno saper fare gli studenti fra vent’anni.'],
+    ['Due persone ti chiedono di risolvere la loro lite.', 'Cerco la norma che vale per entrambe.', 'Cerco la soluzione che reggerà più a lungo.'],
+  ],
+  UB: [
+    ['Hai accesso a un archivio che nessuno consulta.', 'Cerco che cosa nascondono le persone.', 'Cerco le teorie che tutti davano per impossibili.'],
+    ['Puoi fare una sola domanda e avere la verità.', 'Chiedo il segreto di qualcuno.', 'Chiedo che cosa c’era prima dell’inizio di tutto.'],
+    ['Trovi una porta che sulla pianta dell’edificio non c’è.', 'Voglio sapere chi la usa.', 'Voglio sapere come può esistere.'],
+  ],
+  BR: [
+    ['Qualcuno ti prende in giro davanti a tutti.', 'Rido più forte e trasformo la serata in uno spettacolo.', 'Rispondo con una frase che ricorderà per anni.'],
+    ['Devi svegliare una sala che si annoia.', 'Faccio un numero che nessuno farebbe.', 'Prendo di mira la prima fila, a parole.'],
+    ['Hai litigato e te ne stai andando.', 'Esco facendo più rumore possibile.', 'Mi fermo sulla porta e dico l’ultima cosa.'],
+  ],
+  RG: [
+    ['In fondo al prato c’è un vecchio capanno pericolante.', 'Lo butto giù a mano.', 'Con quel legno ci costruisco qualcosa di enorme.'],
+    ['Ha nevicato tutta la notte.', 'Battaglia a palle di neve.', 'Un pupazzo di tre metri.'],
+    ['Ti mettono in mano un martello.', 'Cerco qualcosa da demolire.', 'Cerco dei chiodi.'],
+  ],
+  WG: [
+    ['Una persona a cui vuoi bene sta male e rifiuta ogni aiuto.', 'Le resto accanto, senza insistere.', 'La aiuto lo stesso. Mi ringrazierà.'],
+    ['Trovi un uccellino caduto dal nido.', 'Lo metto al riparo e aspetto che torni la madre.', 'Lo porto a casa e lo curo io.'],
+    ['Un amico giura che se la cava benissimo da solo.', 'Gli ricordo che da me la porta è aperta.', 'Mi presento a casa sua con la spesa.'],
+  ],
+  WB: [
+    ['Vuoi che una tua proposta venga approvata.', 'Mi assicuro che chi vota mi debba un favore.', 'Preparo un discorso a cui è difficile dire di no.'],
+    ['Il ristorante è pieno e tu vuoi un tavolo.', 'Faccio il nome della persona giusta.', 'Parlo con chi sta all’ingresso finché si convince.'],
+    ['Qualcuno ti deve dei soldi e continua a rimandare.', 'Aggiorno il conto, interessi compresi.', 'Gli scrivo due righe che lo faranno vergognare.'],
+  ],
+  UR: [
+    ['Hai passato la notte in bianco su un progetto tuo.', 'Volevo vedere se funzionava.', 'Volevo che si capisse che cosa provavo.'],
+    ['Hai fili, lampadine e un pomeriggio libero.', 'Costruisco un aggeggio e vedo che cosa fa.', 'Riempio la stanza di luci e invito qualcuno a guardare.'],
+    ['Un tuo esperimento finisce in una nuvola di fumo colorato.', 'Rivedo i calcoli e lo rifaccio.', 'Bellissimo. Lo rifaccio uguale, davanti a un pubblico.'],
+  ],
+  BG: [
+    ['Nel bosco trovi un fungo mai visto.', 'Guardo su che cosa sta crescendo.', 'Lo raccolgo. Può essere una cura, o un veleno.'],
+    ['In fondo al frigo c’è un barattolo dimenticato da mesi.', 'Finisce nel compost. Lì sarà utile.', 'Lo apro e prendo nota di che cosa è diventato.'],
+    ['Nel bosco è caduto un albero enorme.', 'Lo lascio lì. Nutrirà tutto quello che ha intorno.', 'Corteccia e radici mi servono. Ne prendo un po’.'],
+  ],
+  WR: [
+    ['Passi accanto a un monumento con dei nomi che nessuno ricorda.', 'Penso a chi oggi ha bisogno che qualcuno si batta.', 'Voglio sapere chi erano e che cosa hanno fatto.'],
+    ['Ti regalano una spada antica.', 'Imparo a usarla.', 'Cerco di scoprire di chi era.'],
+    ['In un vecchio libro leggi di un’ingiustizia mai riparata.', 'Cerco dove succede ancora, e mi do da fare.', 'Cerco i documenti, per raccontarla com’è andata.'],
+  ],
+  UG: [
+    ['Ti fermi a osservare una chiocciola.', 'Penso a come si potrebbe migliorare.', 'Penso alla formula della sua spirale.'],
+    ['Ti regalano una pianta rara.', 'Provo a incrociarla con un’altra.', 'Misuro quanto cresce ogni giorno.'],
+    ['Guardi un banco di pesci che gira tutto insieme.', 'Mi chiedo che cosa farebbero con le zampe.', 'Mi chiedo che regola seguono per non scontrarsi.'],
+  ],
 
-  WUG: { alto: 'due', s: 'Qualcuno ti chiede protezione.',
-    uno: 'Ha la mia parola.',
-    due: 'Volentieri. Mettiamolo per iscritto.' },
-  WUB: { alto: 'uno', s: 'Scopri una cosa che nessun altro sa.',
-    uno: 'La uso per perfezionare il mio lavoro.',
-    due: 'Aspetto il momento in cui varrà di più.' },
-  UBR: { alto: 'due', s: 'C’è qualcuno più avanti di te, e vuoi il sorpasso.',
-    uno: 'Con ogni mezzo, anche se non sarà un bello spettacolo.',
-    due: 'Con stile, altrimenti non vale la pena.' },
-  BRG: { alto: 'uno', s: 'Ti portano via una cosa tua.',
-    uno: 'Vado a riprendermela, subito.',
-    due: 'Chiamo la squadra e ci andiamo insieme.' },
-  WRG: { alto: 'due', s: 'Hai davanti una giornata perfetta.',
-    uno: 'La passo all’aperto, lontano da tutto.',
-    due: 'Organizzo una festa e chiamo gente.' },
+  WUG: [
+    ['Qualcuno ti chiede protezione.', 'Ha la mia parola.', 'Volentieri. Mettiamolo per iscritto.'],
+    ['Un amico ti presta la sua casa al mare.', 'Gliela lascio meglio di come l’ho trovata.', 'Prima ci accordiamo su chi paga se si rompe qualcosa.'],
+    ['Per strada qualcuno viene trattato ingiustamente.', 'Mi metto in mezzo.', 'Prendo nota di tutto. Servirà un testimone.'],
+  ],
+  WUB: [
+    ['Scopri una cosa che nessun altro sa.', 'La uso per perfezionare il mio lavoro.', 'Aspetto il momento in cui varrà di più.'],
+    ['Ti accorgi di avere un talento raro.', 'Lo affino finché non ha più difetti.', 'Ne faccio sapere in giro solo quanto basta.'],
+    ['Per errore ti consegnano una lettera destinata a un’altra persona.', 'La restituisco e torno a quello che stavo facendo.', 'La restituisco, ma il nome del mittente me lo ricordo.'],
+  ],
+  UBR: [
+    ['C’è qualcuno più avanti di te, e vuoi il sorpasso.', 'Con ogni mezzo, anche se non sarà un bello spettacolo.', 'Con stile, altrimenti non vale la pena.'],
+    ['Devi chiudere i conti con qualcuno.', 'Subito, con quello che ho sottomano.', 'Quando sarà il momento, e con un certo gusto.'],
+    ['Arredi la stanza dove lavori.', 'Quello che serve, ammucchiato dove serve.', 'Pochi pezzi, scelti uno per uno.'],
+  ],
+  BRG: [
+    ['Ti portano via una cosa tua.', 'Vado a riprendermela, subito.', 'Chiamo la squadra e ci andiamo insieme.'],
+    ['Un masso blocca la strada.', 'Mi arrampico e vado avanti.', 'Raduno un po’ di gente e lo spostiamo.'],
+    ['Hai vinto una gara durissima.', 'La vittoria è mia, e me la godo.', 'Offro da bere a chi mi ha dato una mano.'],
+  ],
+  WRG: [
+    ['Hai davanti una giornata perfetta.', 'La passo all’aperto, lontano da tutto.', 'Organizzo una festa e chiamo gente.'],
+    ['È l’ultima sera di vacanza.', 'Guardo le stelle da un prato.', 'Vado dove c’è musica.'],
+    ['È il tuo compleanno.', 'Una camminata con le persone di sempre.', 'Una serata di cui si parlerà per mesi.'],
+  ],
 
-  WBG: { alto: 'uno', s: 'Puoi difendere la tua squadra o assicurarti il posto di chi decide.',
-    uno: 'La squadra. Al posto penserò dopo.',
-    due: 'Il posto. Da lì potrò fare molto di più.' },
-  WUR: { alto: 'due', s: 'Ti viene una grande idea alle due di notte.',
-    uno: 'La scrivo bene, e domani la controllo.',
-    due: 'Mi alzo e comincio.' },
-  UBG: { alto: 'uno', s: 'Erediti un terreno abbandonato.',
-    uno: 'Calcolo quanto può rendere.',
-    due: 'Lo lascio crescere e vedo che cosa ne esce.' },
-  WBR: { alto: 'due', s: 'Un amico si è messo nei guai per colpa sua.',
-    uno: 'Parto subito, le spiegazioni dopo.',
-    due: 'Lo aiuto, ma prima mi dice la verità.' },
-  URG: { alto: 'uno', s: 'Trovi un sentiero che sulla mappa non c’è.',
-    uno: 'Lo seguo.',
-    due: 'Lo aggiungo alla mappa, poi lo seguo.' },
-};
+  WBG: [
+    ['Puoi difendere la tua squadra o assicurarti il posto di chi decide.', 'La squadra. Al posto penserò dopo.', 'Il posto. Da lì potrò fare molto di più.'],
+    ['Le provviste non bastano per tutti.', 'Si divide in parti uguali lo stesso.', 'Prima chi può andare a cercarne altre.'],
+    ['Scopri che un tuo antenato aveva fatto una cosa terribile.', 'Cerco di rimediare a nome della famiglia.', 'Voglio capire come ci era riuscito.'],
+  ],
+  WUR: [
+    ['Ti viene una grande idea alle due di notte.', 'La scrivo bene, e domani la controllo.', 'Mi alzo e comincio.'],
+    ['Stai per tuffarti da uno scoglio.', 'Prima guardo quanto è profondo.', 'Se ci penso troppo non mi tuffo più.'],
+    ['Una discussione si scalda.', 'Rallento e cerco l’argomento giusto.', 'Mi scaldo anch’io. È lì che escono le cose vere.'],
+  ],
+  UBG: [
+    ['Erediti un terreno abbandonato.', 'Calcolo quanto può rendere.', 'Lo lascio crescere e vedo che cosa ne esce.'],
+    ['Nel bosco scopri una sorgente nascosta.', 'Per ora non lo dico a nessuno. Può servirmi.', 'Ci torno ogni anno, a vedere come cambia.'],
+    ['Un animale selvatico comincia a fidarsi di te.', 'Gli insegno a fare qualcosa di utile.', 'Lo lascio venire quando vuole.'],
+  ],
+  WBR: [
+    ['Un amico si è messo nei guai per colpa sua.', 'Parto subito, le spiegazioni dopo.', 'Lo aiuto, ma prima mi dice la verità.'],
+    ['La tua squadra sta perdendo.', 'Tutti all’attacco.', 'Si torna in posizione e si gioca con ordine.'],
+    ['Qualcuno insulta una persona a cui vuoi bene.', 'Scatto senza pensarci.', 'Mi metto davanti e pretendo delle scuse.'],
+  ],
+  URG: [
+    ['Trovi un sentiero che sulla mappa non c’è.', 'Lo seguo.', 'Lo aggiungo alla mappa, poi lo seguo.'],
+    ['Di notte, in tenda, senti un verso che non conosci.', 'Resto in ascolto, al buio.', 'Lo registro, per scoprire che animale è.'],
+    ['Arrivi in cima a una montagna.', 'Mi siedo e respiro.', 'Cerco di riconoscere le cime intorno.'],
+  ],
+}).map(([k, varianti]) => [k, varianti.map(([s, uno, due]) => ({ s, uno, due }))]));
 
 // Che cosa hanno in comune le due fazioni e che cosa le separa.
 const CONFRONTI = {
@@ -484,17 +626,69 @@ const coloriDi = id => id.replace('2', '');
 const fazione = id => (id.endsWith('2') ? GEMELLE : COMBINAZIONI)[coloriDi(id)];
 const gemella = id => !GEMELLE[coloriDi(id)] ? null : id.endsWith('2') ? coloriDi(id) : id + '2';
 
-// risposte: per ogni situazione +3, +1, -1, -3 (positivo = esprime il colore)
-function calcola(risposte) {
+/* ---------- pesca ---------- */
+
+const mescola = lista => {
+  const l = [...lista];
+  for (let i = l.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [l[i], l[j]] = [l[j], l[i]];
+  }
+  return l;
+};
+
+// Pesca fra le varianti non ancora viste. Quando sono finite ricomincia, escludendo solo l'ultima uscita.
+// viste è un Set di id in ordine di uscita, e viene aggiornato.
+function pesca(ids, viste) {
+  let libere = ids.filter(id => !viste.has(id));
+  if (!libere.length) {
+    const ultima = [...viste].filter(id => ids.includes(id)).at(-1);
+    ids.forEach(id => viste.delete(id));
+    viste.add(ultima);
+    libere = ids.filter(id => id !== ultima);
+  }
+  const id = mescola(libere)[0];
+  viste.add(id);
+  return id;
+}
+
+// Un test: una variante per ognuno dei 25 aspetti. Cinque giri con tutti i colori, mai due volte lo stesso
+// di fila. In ogni colore la risposta che lo esprime sta sopra due o tre volte su cinque.
+function creaProva(viste) {
+  const mazzi = {};
+  for (const c of ORDINE) {
+    const lati = mescola(['si', 'si', 'no', 'no', Math.random() < .5 ? 'si' : 'no']);
+    mazzi[c] = mescola(RISERVA[c].map(({ varianti }, a) =>
+      ({ id: pesca(varianti.map((_, v) => `${c}${a}${v}`), viste), alto: lati[a] })));
+  }
+  const prova = [];
+  while (prova.length < QUANTE) {
+    const giro = mescola(ORDINE);
+    if (prova.length && giro[0] === prova.at(-1).id[0]) continue;
+    giro.forEach(c => prova.push(mazzi[c].pop()));
+  }
+  return prova;
+}
+
+function pescaFinale(chiave, viste) {
+  const id = pesca(FINALI[chiave].map((_, v) => `${chiave}:${v}`), viste);
+  return { id, alto: Math.random() < .5 ? 'uno' : 'due' };
+}
+const domandaDi = id => { const [chiave, v] = id.split(':'); return FINALI[chiave]?.[v]; };
+
+/* ---------- punteggio ---------- */
+
+// risposte: per ogni situazione della prova +3, +1, -1, -3 (positivo = esprime il colore)
+function calcola(prova, risposte) {
   const punti = { W: 0, U: 0, B: 0, R: 0, G: 0 };
-  SITUAZIONI.forEach((q, i) => { punti[q.c] += risposte[i]; });
+  prova.forEach(({ id }, i) => { punti[SITUAZIONI[id].c] += risposte[i]; });
   const chiave = [...ORDINE].filter(c => punti[c] > 0).join('') || 'C';
   return { punti, chiave };
 }
 
 // Risultato completo. id resta null finché manca la risposta finale ('uno' o 'due').
-function esamina(risposte, finale) {
-  const esito = calcola(risposte);
+function esamina(prova, risposte, finale) {
+  const esito = calcola(prova, risposte);
   const { punti, chiave } = esito;
   if (!GEMELLE[chiave]) return { ...esito, id: chiave };
   if (DOMINANTI[chiave]) {
@@ -505,14 +699,14 @@ function esamina(risposte, finale) {
 }
 
 // Le combinazioni a un colore di distanza, dalla più vicina: al massimo tre, e almeno una.
-// risposta è l'indice della situazione che ha pesato di più nel verso in cui sta il colore.
-function alternative({ punti, chiave }, risposte) {
+// risposta è l'indice, nella prova, della situazione che ha pesato di più nel verso in cui sta il colore.
+function alternative({ punti, chiave }, prova, risposte) {
   return [...ORDINE]
     .sort((a, b) => Math.abs(punti[a]) - Math.abs(punti[b]))
     .filter((c, i) => i === 0 || (i < 3 && Math.abs(punti[c]) <= 5))
     .map(c => {
       const verso = Math.sign(punti[c]);
-      const pesate = SITUAZIONI.map((q, i) => i).filter(i => SITUAZIONI[i].c === c)
+      const pesate = prova.map((q, i) => i).filter(i => SITUAZIONI[prova[i].id].c === c)
         .sort((a, b) => (risposte[b] - risposte[a]) * verso);
       return {
         colore: c, dentro: verso > 0, risposta: pesate[0],
@@ -522,6 +716,6 @@ function alternative({ punti, chiave }, risposte) {
 }
 
 if (typeof module !== 'undefined') {
-  module.exports = { ORDINE, COLORI, SITUAZIONI, COMBINAZIONI, GEMELLE, DOMINANTI, FINALI, CONFRONTI, LUOGHI, GRUPPI,
-    coloriDi, fazione, gemella, calcola, esamina, alternative };
+  module.exports = { VERSIONE, ORDINE, COLORI, RISERVA, SITUAZIONI, QUANTE, PRIMA_PROVA, COMBINAZIONI, GEMELLE, DOMINANTI, FINALI, CONFRONTI, LUOGHI, GRUPPI,
+    coloriDi, fazione, gemella, pesca, creaProva, pescaFinale, domandaDi, calcola, esamina, alternative };
 }

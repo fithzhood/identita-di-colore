@@ -7,6 +7,11 @@ Devono riconoscersi nel risultato e volerlo confrontare con quello degli altri.
 ## Punteggio
 Ogni colore è una domanda a sé: "ce l'hai o no?". Cinque sì/no danno 2^5 = 32 combinazioni.
 - 25 situazioni, 5 per colore. Una risposta esprime il colore, l'altra la sua assenza.
+- Ogni colore ha 5 aspetti (es. bianco: parola data, regole, imparzialità, ordine nel gruppo, gruppo prima
+  di sé). Ogni aspetto ha 4 varianti intercambiabili: il test ne pesca una per aspetto, quindi misura
+  sempre le stesse 25 cose. 100 situazioni in tutto, più 3 domande finali per ognuna delle 20 coppie di fazioni.
+- Ordine e posizione delle risposte cambiano a ogni test. Mai due situazioni di fila sullo stesso colore.
+- Le varianti già viste si evitano finché non sono finite: quattro test di fila senza ripetizioni.
 - Ogni risposta vale ±1 (Più questa) o ±3 (Senza dubbio). Cinque numeri dispari fanno sempre
   una somma dispari: lo zero non esce mai, quindi non servono spareggi.
 - Somma positiva: il colore è nell'identità. A caso, ogni combinazione esce 1 volta su 32.
@@ -45,3 +50,6 @@ Termini di gioco nella traduzione italiana ufficiale: pedine, segnalini, grimori
 ## Stati
 Inizio (nuovo, test a metà, manca la finale, risultato già ottenuto), situazione, domanda finale, risultato, elenco, scheda singola,
 collegamento a una combinazione inesistente (torna all'elenco).
+
+## Versione
+VERSIONE in identita-di-colore-dati.js, uguale ai ?v= della pagina (prova.js lo controlla). Compare all'inizio.
